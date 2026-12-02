@@ -112,7 +112,7 @@ export function Canvas({
               onClick={() => onSelect?.(target.id)}
               aria-label={`Select target ${target.label}`}
               className={cx(
-                "focus-ring absolute rounded-[6px] border-[1.5px] transition-[background-color,box-shadow] duration-150",
+                "focus-ring group/box absolute rounded-[6px] border transition-[background-color,box-shadow,opacity] duration-150",
                 isSelected ? "z-10" : "bg-transparent",
               )}
               style={{
@@ -123,7 +123,10 @@ export function Canvas({
               }}
             >
               <span
-                className="absolute -top-px -left-px flex max-w-[calc(100%+2px)] items-center gap-1 rounded-tl-[5px] rounded-br-[6px] px-1.5 py-[3px] text-[10.5px] leading-none font-semibold text-white"
+                className={cx(
+                  "absolute -top-px -left-px flex max-w-[calc(100%+2px)] items-center gap-1 rounded-tl-[5px] rounded-br-[6px] px-1.5 py-[3px] text-[10.5px] leading-none font-semibold text-white transition-opacity duration-150",
+                  isSelected ? "opacity-100" : "opacity-0 group-hover/box:opacity-100 group-focus-visible/box:opacity-100",
+                )}
                 style={{ background: `var(--role-${target.role})` }}
               >
                 <span className="truncate">{target.label}</span>

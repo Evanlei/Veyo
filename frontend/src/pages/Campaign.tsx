@@ -268,13 +268,13 @@ export function Campaign() {
             </div>
           </section>
 
-          <aside className="card rounded-[22px] p-5 lg:sticky lg:top-20" aria-label="Inspector">
+          <aside className="card rounded-[22px] p-6 lg:sticky lg:top-20" aria-label="Inspector">
             <CampaignPlan campaign={data.campaign} saving={plan.isPending} onSave={(p) => plan.mutate(p)} />
-            <SlashTabs id="inspector" className="mt-5 mb-5" value={tab} onChange={setTab}
+            <SlashTabs id="inspector" className="mt-6 mb-7" value={tab} onChange={setTab}
               tabs={[
-                { key: "targets", label: "Targets", count: targets.length },
                 { key: "attention", label: "Attention" },
-                { key: "experiments", label: "Experiments", count: data.experiments.length },
+                { key: "targets", label: "Targets" },
+                { key: "experiments", label: "Experiments" },
                 { key: "review", label: "Review" },
               ]} />
             {tab === "targets" && (
