@@ -5,6 +5,8 @@ import { api } from "../lib/api";
 import { importWorkspace, workspaceKey } from "../lib/workspace";
 import { Button, Item, Stagger, cx } from "../components/ui";
 import { useToast } from "../components/Toast";
+import { DEMO, REPO_URL } from "../lib/demo";
+import { timestamp } from "../lib/format";
 
 function Row({ label, value, ok }: { label: string; value: string; ok?: boolean }) {
   return (
@@ -47,6 +49,19 @@ export function Settings() {
             campaign, variant, and result to it.
           </p>
         </Item>
+        {DEMO ? (
+          <Item className="card rounded-[22px] p-5 text-[14px] leading-relaxed text-muted">
+            <h2 className="font-semibold tracking-tight text-foreground">This is a recorded demo</h2>
+            <p className="mt-2">
+              Static hosting can't run the PyTorch model, so every analysis and experiment here was recorded from the
+              real app{h?.demo ? ` on ${timestamp(h.demo.recorded_at)}` : ""} and is replayed read-only.{" "}
+              <a className="text-foreground underline decoration-border underline-offset-2" href={REPO_URL} target="_blank" rel="noreferrer">
+                Run Veyo locally
+              </a>{" "}
+              to upload your own ads, run experiments, and get workspace keys.
+            </p>
+          </Item>
+        ) : (<>
         <Item className="card rounded-[22px] p-5">
           <h2 className="font-semibold tracking-tight">Workspace key</h2>
           <div className="mt-3 flex items-center gap-2 rounded-[12px] bg-subtle py-2 ps-3 pe-1.5">
@@ -96,10 +111,11 @@ export function Settings() {
           </form>
           {error && <p className="mt-2 text-xs text-negative" role="alert">{error}</p>}
         </Item>
+        </>)}
         <Item className="card rounded-[22px] p-5">
           <h2 className="font-semibold tracking-tight">Service</h2>
           <dl className="mt-2 divide-y divide-border">
-            <Row label="API" value={health.isError ? "Unavailable" : health.isPending ? "Checking…" : "Connected"} ok={!!h} />
+            <Row label="API" value={DEMO ? "Recorded responses" : health.isError ? "Unavailable" : health.isPending ? "Checking…" : "Connected"} ok={!!h} />
             <Row label="Attention model" value={h ? `DeepGaze IIE · ${h.loaded ? "loaded" : "loads on first run"}` : "—"} ok={h?.loaded} />
             <Row label="Database" value={h ? (h.database === "postgresql" ? "PostgreSQL" : h.database) : "—"} ok={!!h} />
             <Row label="Image storage" value={h ? (h.storage === "cloud" ? "Cloud Storage" : "Local files") : "—"} ok={!!h} />

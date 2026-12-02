@@ -1,4 +1,5 @@
 import { workspaceKey } from "./workspace";
+import { DEMO, demoRequest } from "./demo";
 import type {
   Adjustment,
   Asset,
@@ -24,6 +25,7 @@ export async function request<T>(
   path: string,
   options: RequestInit = {},
 ): Promise<T> {
+  if (DEMO) return demoRequest<T>(path, options);
   const headers = new Headers(options.headers);
   headers.set("X-Workspace-Key", workspaceKey());
   if (options.body && !(options.body instanceof FormData))

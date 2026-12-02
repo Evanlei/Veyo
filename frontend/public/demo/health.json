@@ -1,0 +1,1 @@
+{"status":"ok","version":"2.0.0","model":"DeepGaze IIE","device":"cpu","loaded":true,"busy":false,"engine":"deepgaze-iie","fallback":false,"storage":"local","database":"postgresql","reviewer":{"configured":false,"model":"claude-opus-5-5"},"demo":{"recorded_at":"2026-12-02T05:12:12.019850+00:00"}}

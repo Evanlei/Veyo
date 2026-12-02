@@ -5,6 +5,7 @@ import { Moon, Sun } from "lucide-react";
 import { Mark } from "./Mark";
 import { cx } from "./ui";
 import { applyTheme, initialTheme, type Theme } from "../lib/theme";
+import { DEMO, REPO_URL } from "../lib/demo";
 
 const NAV = [
   { to: "/", label: "Campaigns" },
@@ -37,6 +38,12 @@ export function Header() {
           <Mark />
           <span className="text-[15px] font-semibold tracking-tight">Veyo</span>
         </Link>
+        {DEMO && (
+          <a href={REPO_URL} target="_blank" rel="noreferrer" title="Recorded, read-only demo. Run Veyo locally to analyze your own ads."
+            className="focus-ring rounded-full border border-border px-2 py-0.5 text-[11px] text-faint transition-colors duration-150 hover:text-foreground">
+            Demo
+          </a>
+        )}
         <nav className="ms-auto flex items-center gap-2" aria-label="Primary">
           {NAV.map((item, index) => (
             <span key={item.to} className="flex items-center gap-2">

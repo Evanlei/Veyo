@@ -11,6 +11,7 @@ import { PrivateImage } from "../components/PrivateImage";
 import { useToast } from "../components/Toast";
 import { Button, Empty, IconButton, Item, Segmented, SlashTabs, Stagger, cx } from "../components/ui";
 import { api, download } from "../lib/api";
+import { DEMO } from "../lib/demo";
 import { targetBoundsError } from "../lib/geometry";
 import type { Box, Project, Target } from "../types";
 
@@ -129,7 +130,7 @@ export function Campaign() {
   });
 
   const busy = analyze.isPending || experiment.isPending;
-  const analyzeBlocker = !asset?.targets.length || !asset.confirmed
+  const analyzeBlocker = DEMO ? "Read-only demo — run Veyo locally to analyze." : !asset?.targets.length || !asset.confirmed
     ? "Save targets on this variant first."
     : dirty ? "Save your target changes first." : undefined;
 
@@ -205,17 +206,21 @@ export function Campaign() {
                 Compare
               </Button>
             </Link>
-            <Button icon={<ImagePlus className="size-4" strokeWidth={1.75} />} loading={addVariant.isPending} onClick={() => upload.current?.click()}>
-              Add variant
-            </Button>
+            {!DEMO && (
+              <Button icon={<ImagePlus className="size-4" strokeWidth={1.75} />} loading={addVariant.isPending} onClick={() => upload.current?.click()}>
+                Add variant
+              </Button>
+            )}
             <input ref={upload} type="file" accept="image/png,image/jpeg" hidden
               onChange={(e) => { const f = e.target.files?.[0]; if (f) addVariant.mutate(f); e.target.value = ""; }} />
+            {!DEMO && <>
             <IconButton label="Export campaign" onClick={() => download(`/projects/${projectId}/export`, "veyo-campaign.zip").catch(fail)}>
               <Download className="size-4" strokeWidth={1.75} />
             </IconButton>
             <IconButton label={data.archived ? "Restore campaign" : "Archive campaign"} onClick={() => archive.mutate()}>
               {data.archived ? <ArchiveRestore className="size-4" strokeWidth={1.75} /> : <Archive className="size-4" strokeWidth={1.75} />}
             </IconButton>
+            </>}
           </div>
         </Item>
 

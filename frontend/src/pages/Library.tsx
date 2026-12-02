@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { Plus, Sparkles } from "lucide-react";
+import { ArrowUpRight, Plus, Sparkles } from "lucide-react";
+import { DEMO, REPO_URL } from "../lib/demo";
 import { CampaignCard, SampleCard } from "../components/CampaignCard";
 import { NewCampaignDialog } from "../components/NewCampaignDialog";
 import { Button, Empty, Item, SlashTabs, Stagger } from "../components/ui";
@@ -67,19 +68,26 @@ export function Library() {
             campaign prioritizes, and measures each controlled edit against the original.
           </p>
         </Item>
-        <Item className="flex flex-wrap gap-2 pt-1">
-          <Button variant="primary" icon={<Plus className="size-4" strokeWidth={2} />} onClick={() => setCreating(true)}>
-            New campaign
-          </Button>
+        <Item className="flex flex-wrap items-center gap-2 pt-1">
+          {DEMO ? (
+            <a href={REPO_URL} target="_blank" rel="noreferrer">
+              <Button variant="primary" trailing={<ArrowUpRight className="size-4" strokeWidth={2} />}>Run it locally</Button>
+            </a>
+          ) : (
+            <Button variant="primary" icon={<Plus className="size-4" strokeWidth={2} />} onClick={() => setCreating(true)}>
+              New campaign
+            </Button>
+          )}
           {firstNike && (
             <Button
               icon={<Sparkles className="size-4" strokeWidth={1.75} />}
               loading={openSample.isPending && openSample.variables === firstNike.id}
               onClick={() => openSample.mutate(firstNike.id)}
             >
-              Try a Nike ad
+              {DEMO ? "Open the Nike ad" : "Try a Nike ad"}
             </Button>
           )}
+          {DEMO && <span className="ms-1 text-[13px] text-faint">Recorded demo · real model output · read-only</span>}
         </Item>
       </Stagger>
 
@@ -100,9 +108,9 @@ export function Library() {
         {view === "examples" ? (
           <>
             <p className="mb-5 max-w-2xl text-[13px] leading-relaxed text-faint">
-              Real campaigns with their elements already marked: Nike's 2025 “Why Do It?” stills from Nike's newsroom,
-              plus public-domain Nike and Coca-Cola print ads. Opening one copies it into your workspace; the model
-              runs live.
+              {DEMO
+                ? "Public-domain Nike and Coca-Cola print ads with their elements marked. Every heatmap and experiment here is a recorded DeepGaze IIE result."
+                : "Real campaigns with their elements already marked: Nike's 2025 “Why Do It?” stills from Nike's newsroom, plus public-domain Nike and Coca-Cola print ads. Opening one copies it into your workspace; the model runs live."}
             </p>
             <Stagger className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3" key="examples">
               {(samples.data ?? []).map((sample) => (

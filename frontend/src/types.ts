@@ -185,6 +185,7 @@ export interface Health {
   storage: string;
   database: string;
   reviewer: { configured: boolean; model: string };
+  demo?: { recorded_at: string };
 }
 export interface Comparison {
   before: Run;
