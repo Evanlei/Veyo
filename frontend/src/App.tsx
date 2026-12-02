@@ -1,26 +1,23 @@
 import { useEffect } from "react";
-import {
-  BrowserRouter,
-  Link,
-  Route,
-  Routes,
-  useLocation,
-} from "react-router-dom";
+import { BrowserRouter, Link, Route, Routes, useLocation } from "react-router-dom";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { MotionConfig } from "motion/react";
 import { Header } from "./components/Header";
 import { ToastProvider } from "./components/Toast";
+import { Empty, Button } from "./components/ui";
 import { Library } from "./pages/Library";
-import { Workspace } from "./pages/Workspace";
+import { Campaign } from "./pages/Campaign";
 import { Compare } from "./pages/Compare";
-import { Guide } from "./pages/Guide";
+import { Method } from "./pages/Method";
 import { Settings } from "./pages/Settings";
 
 const queryClient = new QueryClient({
   defaultOptions: {
-    queries: { staleTime: 10000, retry: 1, refetchOnWindowFocus: false },
+    queries: { staleTime: 10_000, retry: 1, refetchOnWindowFocus: false },
     mutations: { retry: false },
   },
 });
+
 function ScrollReset() {
   const { pathname } = useLocation();
   useEffect(() => {
@@ -28,35 +25,33 @@ function ScrollReset() {
   }, [pathname]);
   return null;
 }
+
 export function App() {
   return (
     <QueryClientProvider client={queryClient}>
-      <BrowserRouter>
-        <ToastProvider>
-          <ScrollReset />
-          <Header />
-          <main id="main-content">
+      <MotionConfig reducedMotion="user">
+        <BrowserRouter>
+          <ToastProvider>
+            <ScrollReset />
+            <Header />
             <Routes>
               <Route path="/" element={<Library />} />
-              <Route path="/creative/:projectId" element={<Workspace />} />
-              <Route path="/compare/:projectId" element={<Compare />} />
-              <Route path="/guide" element={<Guide />} />
+              <Route path="/campaign/:projectId" element={<Campaign />} />
+              <Route path="/campaign/:projectId/compare" element={<Compare />} />
+              <Route path="/method" element={<Method />} />
               <Route path="/settings" element={<Settings />} />
               <Route
                 path="*"
                 element={
-                  <div className="state-block">
-                    <h1>This view wandered off.</h1>
-                    <Link className="button button-primary" to="/">
-                      Back to your creative library
-                    </Link>
-                  </div>
+                  <main className="mx-auto max-w-md pt-24">
+                    <Empty title="This view wandered off." action={<Link to="/"><Button>Back to campaigns</Button></Link>} />
+                  </main>
                 }
               />
             </Routes>
-          </main>
-        </ToastProvider>
-      </BrowserRouter>
+          </ToastProvider>
+        </BrowserRouter>
+      </MotionConfig>
     </QueryClientProvider>
   );
 }

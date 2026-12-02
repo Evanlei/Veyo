@@ -9,9 +9,9 @@ def project_archive(repo: Repository, project_id: str) -> bytes:
     project = repo.project(project_id)
     out = BytesIO()
     with ZipFile(out, "w", ZIP_DEFLATED) as archive:
-        archive.writestr("project.json", json.dumps({"format": "veyo-project-v1", **project}, indent=2))
+        archive.writestr("campaign.json", json.dumps({"format": "veyo-campaign-v2", **project}, indent=2))
         for asset in project["assets"]:
-            archive.writestr(f"creatives/{asset['id']}.png",
+            archive.writestr(f"variants/{asset['id']}.png",
                              repo.store.get(repo.key("assets", asset["id"], "image.png")))
         for run in project["runs"]:
             if run["status"] == "completed":

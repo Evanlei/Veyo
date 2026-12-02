@@ -5,6 +5,7 @@ import unittest
 from fastapi.testclient import TestClient
 from veyo.app import create_app
 from veyo.config import Settings
+from support import test_database
 
 
 class FrontendTests(unittest.TestCase):
@@ -17,21 +18,21 @@ class FrontendTests(unittest.TestCase):
         (self.frontend / "assets" / "app-abc123.js").write_text("console.log('Veyo');")
         (root / "private.txt").write_text("must not be served")
         settings = Settings(root / "storage", None, (), frontend_dir=self.frontend)
-        self.client = TestClient(create_app(settings))
+        self.client = TestClient(create_app(settings, database=test_database()))
 
     def tearDown(self):
         self.client.close()
         self.directory.cleanup()
 
     def test_shell_and_deep_links_are_refreshable(self):
-        for path in ("/", "/index.html", "/guide", "/settings", "/creative/project-123", "/compare/project-123"):
+        for path in ("/", "/index.html", "/method", "/settings", "/campaign/project-123", "/campaign/project-123/compare"):
             response = self.client.get(path)
             self.assertEqual(response.status_code, 200, path)
             self.assertIn("Veyo test shell", response.text)
             self.assertEqual(response.headers["cache-control"], "no-cache")
             self.assertIn("frame-ancestors 'none'", response.headers["content-security-policy"])
-        self.assertEqual(self.client.head("/guide").status_code, 200)
-        self.assertEqual(self.client.post("/guide").status_code, 405)
+        self.assertEqual(self.client.head("/method").status_code, 200)
+        self.assertEqual(self.client.post("/method").status_code, 405)
 
     def test_hashed_assets_are_cacheable_but_missing_assets_are_not_html(self):
         response = self.client.get("/assets/app-abc123.js")

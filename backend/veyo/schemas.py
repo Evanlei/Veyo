@@ -3,6 +3,7 @@ from typing import Literal
 from pydantic import BaseModel, ConfigDict, Field, StrictInt, model_validator
 
 Role = Literal["product", "headline", "logo", "cta", "other"]
+Objective = Literal["awareness", "consideration", "conversion"]
 
 
 class StrictModel(BaseModel):
@@ -52,3 +53,26 @@ class Adjustment(StrictModel):
 class ComparisonRequest(StrictModel):
     before_run_id: str = Field(pattern=r"^[a-f0-9]{32}$")
     after_run_id: str = Field(pattern=r"^[a-f0-9]{32}$")
+
+
+class CampaignPlan(StrictModel):
+    objective: Objective = "awareness"
+    weights: dict[Role, int] | None = None
+
+    @model_validator(mode="after")
+    def valid_weights(self):
+        for value in (self.weights or {}).values():
+            if isinstance(value, bool) or not 1 <= value <= 5:
+                raise ValueError("Campaign weights must be whole numbers from 1 to 5.")
+        return self
+
+    def resolved_weights(self) -> dict[str, int]:
+        from .campaign import default_weights
+        return {**default_weights(self.objective), **(self.weights or {})}
+
+
+class ExperimentRequest(StrictModel):
+    adjustment: Adjustment
+    hypothesis: str | None = Field(default=None, max_length=400)
+    origin: Literal["manual", "review"] = "manual"
+    review_id: str | None = Field(default=None, pattern=r"^[a-f0-9]{32}$")

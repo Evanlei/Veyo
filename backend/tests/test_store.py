@@ -7,6 +7,7 @@ from concurrent.futures import ThreadPoolExecutor
 from veyo.store import LocalStore, safe_key
 from veyo.repository import Repository
 from veyo.identity import workspace_id
+from support import test_database
 
 
 class StoreTests(unittest.TestCase):
@@ -27,13 +28,16 @@ class StoreTests(unittest.TestCase):
     def test_workspaces_cannot_read_each_others_resources(self):
         with tempfile.TemporaryDirectory() as directory:
             store = LocalStore(Path(directory))
-            one = Repository(store, workspace_id("a"*64))
-            two = Repository(store, workspace_id("b"*64))
+            database = test_database()
+            one = Repository(store, database, workspace_id("a"*64))
+            two = Repository(store, database, workspace_id("b"*64))
             project = one.create_project("Private creative")
-            self.assertEqual(two.list("projects"), [])
-            with self.assertRaises(FileNotFoundError):
-                two.get("projects", project["id"])
-            self.assertNotIn("a"*64, store.get(one.key("projects", project["id"])).decode())
+            asset = one.create_asset(project["id"], b"png-bytes", 4, 4, "Original", {"kind": "test"})
+            self.assertEqual(two.list_projects(), [])
+            for lookup in (lambda: two.project(project["id"]), lambda: two.asset(asset["id"])):
+                with self.assertRaises(FileNotFoundError):
+                    lookup()
+            self.assertNotIn("a"*64, one.key("assets", asset["id"], "image.png"))
 
     def test_metadata_never_serializes_nonfinite_numbers(self):
         with tempfile.TemporaryDirectory() as directory:

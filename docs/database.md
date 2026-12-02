@@ -1,21 +1,16 @@
 # Storage
 
-Veyo no longer requires PostgreSQL. See [decision 0006](decisions/0006-file-backed-studio.md).
+Veyo stores records in PostgreSQL and binary files in an object store.
+See [decision 0008](decisions/0008-postgresql-campaign-experiments.md).
 
-Local development stores JSON records and separate images under the ignored
-`storage/` directory. `VEYO_STORAGE_DIR` can select another directory. The default
-is resolved from the repository root, independent of the launch directory.
+- `VEYO_DATABASE_URL` selects the database. The default matches `docker compose up -d db`:
+  `postgresql+psycopg://veyo:veyo-local-only@127.0.0.1:5432/veyo`.
+- Tables are created at startup: `projects`, `campaign_priorities`, `variants`,
+  `variant_targets`, `analysis_runs`, `target_scores`, `experiments`, `reviews`.
+- Images and probability maps live under `VEYO_STORAGE_DIR` (default `storage/`), or in
+  the private GCS bucket named by `VEYO_GCS_BUCKET`.
 
-Docker Compose starts the complete interface, API, and model in one container,
-using a named `creative_files` volume. Optional paid Cloud Run hosting uses a
-private Google Cloud Storage bucket through `VEYO_GCS_BUCKET`; container-local
-files are not relied on for durable user data in that configuration.
+Compose keeps data in the `veyo_postgres` and `creative_files` volumes. Back up both, plus
+your workspace key from Settings, which is deliberately absent from exports.
 
-Use the app's complete-project ZIP export for portable creative and evidence
-backups. Back up the private workspace key from Settings separately; it controls
-access and is deliberately absent from project exports. Cloud backups and object
-retention policies should be configured according to the deployment's needs.
-
-The historical PostgreSQL setup is recorded in decision 0005 and the build log.
-No command has been run to delete its existing Docker volume. Avoid deleting
-volumes unless you have deliberately backed up and retired their contents.
+The older `veyo_postgres_data` volume from decision 0005 is not used or removed by Veyo.

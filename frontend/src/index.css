@@ -1,0 +1,193 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* Tokens: zinc monochrome with one accent; the ads and heatmaps bring the color. */
+:root {
+  --background: #fafafa;
+  --foreground: #18181b;
+  --surface: #ffffff;
+  --subtle: #f4f4f5;
+  --muted: #52525b;
+  --faint: #71717a;
+  --border-color: #e4e4e7;
+  --line-strong: #d4d4d8;
+  --accent: #2563eb;
+  --accent-soft: #eff4ff;
+  --positive: #15803d;
+  --negative: #dc2626;
+  --dot: rgb(0 0 0 / 0.09);
+  --image-outline: oklch(0 0 0 / 0.1);
+  --shadow-border:
+    0px 0px 0px 1px oklch(0 0 0 / 0.06), 0px 1px 2px -1px oklch(0 0 0 / 0.06),
+    0px 2px 4px 0px oklch(0 0 0 / 0.04);
+  --shadow-border-hover:
+    0px 0px 0px 1px oklch(0 0 0 / 0.08), 0px 1px 2px -1px oklch(0 0 0 / 0.08),
+    0px 2px 4px 0px oklch(0 0 0 / 0.06);
+  --shadow-float:
+    0 0 0 1px rgb(0 0 0 / 0.06), 0 8px 24px -12px rgb(0 0 0 / 0.18);
+  --role-product: #2563eb;
+  --role-headline: #7c3aed;
+  --role-logo: #d97706;
+  --role-cta: #059669;
+  --role-other: #71717a;
+  color-scheme: light;
+}
+
+.dark {
+  --background: #0a0a0a;
+  --foreground: #ededed;
+  --surface: #141416;
+  --subtle: #1c1c1f;
+  --muted: #a1a1aa;
+  --faint: #8b8b94;
+  --border-color: #27272a;
+  --line-strong: #3f3f46;
+  --accent: #60a5fa;
+  --accent-soft: rgb(96 165 250 / 0.12);
+  --positive: #4ade80;
+  --negative: #f87171;
+  --dot: rgb(255 255 255 / 0.07);
+  --image-outline: oklch(1 0 0 / 0.1);
+  --shadow-border: 0 0 0 1px oklch(1 0 0 / 0.08);
+  --shadow-border-hover: 0 0 0 1px oklch(1 0 0 / 0.13);
+  --shadow-float: 0 0 0 1px rgb(255 255 255 / 0.08), 0 8px 24px -12px rgb(0 0 0 / 0.6);
+  --role-product: #60a5fa;
+  --role-headline: #a78bfa;
+  --role-logo: #fbbf24;
+  --role-cta: #34d399;
+  --role-other: #a1a1aa;
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-subtle: var(--subtle);
+  --color-muted: var(--muted);
+  --color-faint: var(--faint);
+  --color-border: var(--border-color);
+  --color-line: var(--line-strong);
+  --color-accent: var(--accent);
+  --color-accent-soft: var(--accent-soft);
+  --color-positive: var(--positive);
+  --color-negative: var(--negative);
+  --font-sans: "Figtree Variable", system-ui, sans-serif;
+  --font-mono: "Geist Mono Variable", ui-monospace, monospace;
+  --ease-out-soft: cubic-bezier(0.2, 0, 0, 1);
+  --ease-reveal: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+html {
+  scrollbar-gutter: stable;
+  -webkit-tap-highlight-color: transparent;
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-sans);
+  font-feature-settings: "ss01";
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  background-image: radial-gradient(circle, var(--dot) 1px, transparent 1px);
+  background-size: 20px 20px;
+  background-attachment: fixed;
+}
+
+::selection {
+  background-color: var(--accent);
+  color: white;
+}
+
+h1, h2, h3 {
+  text-wrap: balance;
+}
+p {
+  text-wrap: pretty;
+}
+
+/* Theme switch: no smeared color transitions. */
+.theme-switching,
+.theme-switching * {
+  transition: none !important;
+}
+
+@layer components {
+  /* Elevation by shadow ring; transparent border keeps an edge in forced-colors mode. */
+  .card {
+    background: var(--surface);
+    border: 1px solid transparent;
+    box-shadow: var(--shadow-border);
+  }
+  .card-hover {
+    transition-property: box-shadow;
+    transition-duration: 150ms;
+    transition-timing-function: ease-out;
+  }
+  @media (hover: hover) {
+    .card-hover:hover {
+      box-shadow: var(--shadow-border-hover);
+    }
+  }
+  .content-image {
+    outline: 1px solid var(--image-outline);
+    outline-offset: -1px;
+  }
+  .pressable {
+    transition-property: scale, background-color, color, box-shadow, opacity;
+    transition-duration: 150ms;
+    transition-timing-function: ease-out;
+  }
+  .pressable:not(:disabled):active {
+    scale: 0.96;
+  }
+  .eyebrow {
+    font-size: 11px;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--faint);
+  }
+  .glass {
+    background: color-mix(in oklab, var(--surface) 78%, transparent);
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+  }
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  .focus-ring {
+    outline: none;
+  }
+  .focus-ring:focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 2px;
+  }
+}
+
+@keyframes shimmer {
+  from { background-position: -200% 0; }
+  to { background-position: 200% 0; }
+}
+.shimmer {
+  background: linear-gradient(90deg, var(--subtle) 0%, var(--surface) 50%, var(--subtle) 100%);
+  background-size: 200% 100%;
+  animation: shimmer 1.6s linear infinite;
+}
+
+@keyframes scan {
+  from { translate: 0 -100%; }
+  to { translate: 0 100%; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shimmer { animation: none; }
+  .pressable:not(:disabled):active { scale: 1; }
+  .scan-line { display: none; }
+}
+
+input[type="range"] {
+  accent-color: var(--foreground);
+}

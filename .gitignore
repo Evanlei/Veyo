@@ -35,7 +35,7 @@ coverage/
 /data/
 /uploads/
 /storage/
-/model-cache/
+/model-cache
 /artifacts/
 /outputs/
 /work/
@@ -57,3 +57,8 @@ firebase-debug*.log
 ui-debug.log
 /.local/
 /.gcloud/
+
+# Nike press assets are fetched locally by scripts/fetch_samples.py, not redistributed.
+/frontend/public/samples/nike-why-do-it.jpg
+/frontend/public/samples/nike-alcaraz.jpg
+/frontend/public/samples/nike-clark.jpg

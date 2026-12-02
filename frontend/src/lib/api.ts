@@ -2,11 +2,16 @@ import { workspaceKey } from "./workspace";
 import type {
   Adjustment,
   Asset,
+  Campaign,
   Comparison,
+  Experiment,
   Health,
+  Objective,
   Project,
   ProjectSummary,
+  Review,
   Run,
+  Sample,
   Target,
 } from "../types";
 
@@ -50,16 +55,23 @@ export async function request<T>(
 const json = (body: unknown) => JSON.stringify(body);
 export const api = {
   health: () => request<Health>("/health"),
+  samples: () => request<Sample[]>("/samples"),
   projects: () => request<ProjectSummary[]>("/projects"),
   project: (id: string) => request<Project>(`/projects/${id}`),
-  create: (file: File, name: string) => {
+  create: (file: File, name: string, objective: Objective) => {
     const body = new FormData();
     body.set("image", file);
     body.set("name", name);
+    body.set("objective", objective);
     return request<Project>("/projects", { method: "POST", body });
   },
   update: (id: string, patch: { name?: string; archived?: boolean }) =>
     request<Project>(`/projects/${id}`, { method: "PATCH", body: json(patch) }),
+  campaign: (id: string, plan: Campaign) =>
+    request<Project>(`/projects/${id}/campaign`, {
+      method: "PUT",
+      body: json(plan),
+    }),
   upload: (id: string, file: File, label: string, parentId: string) => {
     const body = new FormData();
     body.set("image", file);
@@ -74,11 +86,23 @@ export const api = {
     }),
   analyze: (id: string) =>
     request<Run>(`/assets/${id}/analyze`, { method: "POST" }),
-  adjust: (id: string, settings: Adjustment) =>
-    request<Asset>(`/assets/${id}/adjust`, {
+  experiment: (
+    id: string,
+    adjustment: Adjustment,
+    hypothesis?: string,
+    reviewId?: string,
+  ) =>
+    request<Experiment>(`/assets/${id}/experiments`, {
       method: "POST",
-      body: json(settings),
+      body: json({
+        adjustment,
+        hypothesis: hypothesis || null,
+        origin: reviewId ? "review" : "manual",
+        review_id: reviewId ?? null,
+      }),
     }),
+  review: (runId: string) =>
+    request<Review>(`/runs/${runId}/review`, { method: "POST" }),
   compare: (before: string, after: string) =>
     request<Comparison>("/comparisons", {
       method: "POST",

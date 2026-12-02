@@ -6,7 +6,8 @@ import json
 from time import perf_counter
 import numpy as np
 from PIL import Image
-from .repository import Repository, new_id, now
+from .repository import Repository
+from .campaign import campaign_score
 from .metrics import measure_targets
 from .distractors import competing_regions
 from .heatmaps import heatmap_image, overlay_image
@@ -54,28 +55,35 @@ class AnalysisService:
         return values, False, identity
 
     def run(self, repo: Repository, asset_id: str):
-        asset = repo.get("assets", asset_id)
+        asset = repo.asset(asset_id)
         if not asset["confirmed"] or not asset["targets"]:
             raise ValueError("Mark and confirm at least one target before running analysis.")
-        run = {"id": new_id(), "project_id": asset["project_id"], "asset_id": asset_id,
-               "created_at": now(), "status": "running", "input_sha256": asset["sha256"],
-               "width": asset["width"], "height": asset["height"], "targets": asset["targets"]}
-        repo.save("runs", run)
+        campaign = repo.campaign(asset["project_id"])
+        run = repo.start_run(asset)
         started = perf_counter()
         try:
             values, cached, identity = self.probability(repo, asset)
             metrics = measure_targets(values, asset["targets"])
+            score = campaign_score(metrics["targets"], campaign["objective"], campaign["weights"])
             image = Image.open(BytesIO(repo.store.get(repo.key("assets", asset_id, "image.png")))).convert("RGB")
             for filename, rendered in [("heatmap.png", heatmap_image(values)),
                                        ("overlay.png", overlay_image(image, values))]:
                 repo.store.put(repo.key("runs", run["id"], filename), png_bytes(rendered), "image/png")
-            run.update(status="completed", completed_at=now(), metrics=metrics, model=identity,
-                       cached=cached, seconds=round(perf_counter()-started, 3),
-                       competing_regions=competing_regions(values, asset["targets"]),
-                       interpretation="Model-predicted fixation probabilities, not measured attention, clicks, or sales.")
-            return repo.save("runs", run)
+            return repo.complete_run(run["id"], metrics=metrics, campaign=score, model=identity, cached=cached,
+                                     seconds=round(perf_counter()-started, 3),
+                                     competing_regions=competing_regions(values, asset["targets"]))
         except Exception as exc:
-            run.update(status="failed", error="Analysis failed. No substitute prediction was generated.",
-                       completed_at=now())
-            repo.save("runs", run)
+            repo.fail_run(run["id"], "Analysis failed. No substitute prediction was generated.")
             raise exc
+
+    def latest_matching_run(self, repo: Repository, asset: dict) -> dict | None:
+        """A completed run of this exact image, targets, and campaign may be reused as a baseline."""
+        campaign = repo.campaign(asset["project_id"])
+        for run in repo.project(asset["project_id"])["runs"]:
+            if (run["asset_id"] == asset["id"] and run["status"] == "completed"
+                    and run["input_sha256"] == asset["sha256"] and run["targets"] == asset["targets"]
+                    and run["campaign"]["objective"] == campaign["objective"]
+                    and run["campaign"]["weights"] == campaign["weights"]
+                    and run["model"] == model_identity()):
+                return run
+        return None

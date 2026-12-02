@@ -1,60 +1,86 @@
-import { NavLink, Link } from "react-router-dom";
-import { Settings2, ArrowUpRight } from "lucide-react";
-import { useQuery } from "@tanstack/react-query";
-import { api } from "../lib/api";
+import { useEffect, useState } from "react";
+import { Link, NavLink, useLocation } from "react-router-dom";
+import { AnimatePresence, motion } from "motion/react";
+import { Moon, Sun } from "lucide-react";
+import { Mark } from "./Mark";
+import { cx } from "./ui";
+import { applyTheme, initialTheme, type Theme } from "../lib/theme";
+
+const NAV = [
+  { to: "/", label: "Campaigns" },
+  { to: "/method", label: "Method" },
+  { to: "/settings", label: "Settings" },
+];
 
 export function Header() {
-  const health = useQuery({
-    queryKey: ["health"],
-    queryFn: api.health,
-    refetchInterval: 15000,
-    retry: 1,
-  });
+  const [scrolled, setScrolled] = useState(false);
+  const [theme, setTheme] = useState<Theme>(initialTheme);
+  const { pathname } = useLocation();
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+  const active = (to: string) =>
+    to === "/" ? pathname === "/" || pathname.startsWith("/campaign") : pathname.startsWith(to);
+
   return (
-    <>
-      <a className="skip-link" href="#main-content">
-        Skip to content
-      </a>
-      <header className="site-header">
-        <Link to="/" className="wordmark" aria-label="Veyo home">
-          <span className="brand-symbol" />
-          veyo<span className="studio-label">ATTENTION STUDIO</span>
+    <header className="sticky top-0 z-40 px-3 pt-3 sm:px-5">
+      <div
+        className={cx(
+          "mx-auto flex h-12 max-w-[1320px] items-center gap-4 rounded-full border border-transparent ps-4 pe-1.5 transition-[background-color,box-shadow] duration-200",
+          scrolled && "glass shadow-[var(--shadow-float)]",
+        )}
+      >
+        <Link to="/" className="focus-ring flex items-center gap-2 rounded-full" aria-label="Veyo home">
+          <Mark />
+          <span className="text-[15px] font-semibold tracking-tight">Veyo</span>
         </Link>
-        <nav aria-label="Main navigation">
-          <NavLink to="/" end>
-            Creative library
-          </NavLink>
-          <NavLink to="/guide">
-            How it works <ArrowUpRight size={12} />
-          </NavLink>
+        <nav className="ms-auto flex items-center gap-2" aria-label="Primary">
+          {NAV.map((item, index) => (
+            <span key={item.to} className="flex items-center gap-2">
+              {index > 0 && <span className="text-sm text-faint/40">/</span>}
+              <NavLink
+                to={item.to}
+                className="focus-ring relative rounded-sm pb-1 text-sm transition-colors duration-150"
+              >
+                <span className={active(item.to) ? "text-foreground" : "text-faint hover:text-muted"}>
+                  {item.label}
+                </span>
+                {active(item.to) && (
+                  <motion.span
+                    layoutId="nav-underline"
+                    className="absolute inset-x-0 bottom-0 h-px bg-foreground/40"
+                    transition={{ type: "spring", duration: 0.3, bounce: 0 }}
+                  />
+                )}
+              </NavLink>
+            </span>
+          ))}
         </nav>
-        <div className="header-right">
-          <span
-            className={`engine-badge ${health.isError ? "offline" : ""}`}
-            title={
-              health.isError
-                ? "The analysis service is unavailable"
-                : health.data?.loaded
-                  ? "DeepGaze IIE is loaded and ready"
-                  : "DeepGaze IIE loads when you run your first analysis"
-            }
-          >
-            <span />
-            {health.isError
-              ? "Service offline"
-              : health.data?.busy
-                ? "Analyzing"
-                : "DeepGaze IIE"}
-          </span>
-          <NavLink
-            className="icon-button"
-            to="/settings"
-            aria-label="Workspace settings"
-          >
-            <Settings2 size={19} />
-          </NavLink>
-        </div>
-      </header>
-    </>
+        <button
+          onClick={() => {
+            const next = theme === "dark" ? "light" : "dark";
+            applyTheme(next);
+            setTheme(next);
+          }}
+          className="pressable focus-ring relative flex size-9 items-center justify-center rounded-full bg-surface shadow-[var(--shadow-border)]"
+          aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
+        >
+          <AnimatePresence initial={false} mode="popLayout">
+            <motion.span
+              key={theme}
+              initial={{ scale: 0.25, opacity: 0, filter: "blur(4px)" }}
+              animate={{ scale: 1, opacity: 1, filter: "blur(0px)" }}
+              exit={{ scale: 0.25, opacity: 0, filter: "blur(4px)" }}
+              transition={{ type: "spring", duration: 0.3, bounce: 0 }}
+            >
+              {theme === "dark" ? <Sun className="size-4" strokeWidth={1.75} /> : <Moon className="size-4" strokeWidth={1.75} />}
+            </motion.span>
+          </AnimatePresence>
+        </button>
+      </div>
+    </header>
   );
 }

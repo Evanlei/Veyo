@@ -1,16 +1,22 @@
 import { useState } from "react";
 import { useQuery } from "@tanstack/react-query";
-import {
-  Copy,
-  Download,
-  KeyRound,
-  ArrowRight,
-  ShieldCheck,
-} from "lucide-react";
+import { ArrowRight, Copy, Download, Eye, EyeOff, ShieldCheck } from "lucide-react";
 import { api } from "../lib/api";
-import { workspaceKey, importWorkspace } from "../lib/workspace";
-import { Button } from "../components/Button";
+import { importWorkspace, workspaceKey } from "../lib/workspace";
+import { Button, Item, Stagger, cx } from "../components/ui";
 import { useToast } from "../components/Toast";
+
+function Row({ label, value, ok }: { label: string; value: string; ok?: boolean }) {
+  return (
+    <div className="flex items-center justify-between py-2.5 text-sm">
+      <dt className="text-muted">{label}</dt>
+      <dd className="flex items-center gap-2">
+        {ok !== undefined && <span className={cx("size-1.5 rounded-full", ok ? "bg-positive" : "bg-line")} />}
+        {value}
+      </dd>
+    </div>
+  );
+}
 
 export function Settings() {
   const toast = useToast();
@@ -18,10 +24,9 @@ export function Settings() {
   const [key, setKey] = useState("");
   const [error, setError] = useState("");
   const health = useQuery({ queryKey: ["health"], queryFn: api.health });
+  const h = health.data;
   const backup = () => {
-    const url = URL.createObjectURL(
-      new Blob([workspaceKey() + "\n"], { type: "text/plain" }),
-    );
+    const url = URL.createObjectURL(new Blob([workspaceKey() + "\n"], { type: "text/plain" }));
     const link = document.createElement("a");
     link.href = url;
     link.download = "veyo-workspace-key.txt";
@@ -30,141 +35,78 @@ export function Settings() {
     toast("Workspace key downloaded. Keep it somewhere private.");
   };
   return (
-    <div className="page settings-page">
-      <div className="eyebrow">YOUR SPACE, YOUR WORK</div>
-      <h1>Workspace settings.</h1>
-      <p className="page-description">
-        Keep your creative library within reach.
-      </p>
-      <div className="settings-grid">
-        <section className="settings-card">
-          <div className="settings-icon">
-            <KeyRound size={23} />
-          </div>
-          <h2>Your workspace key</h2>
-          <p>
-            This browser holds a private key that opens your saved creative
-            library. Back it up to restore your work on another device.
+    <main className="mx-auto max-w-2xl px-5 pt-14 pb-24 sm:px-8">
+      <Stagger className="space-y-8">
+        <Item>
+          <span className="eyebrow">Settings</span>
+          <h1 className="mt-2 text-3xl tracking-tight">
+            Your workspace, <strong className="font-semibold">your key.</strong>
+          </h1>
+          <p className="mt-3 text-[15px] leading-relaxed text-muted">
+            There are no accounts. This browser holds a private key; the server stores only its hash and scopes every
+            campaign, variant, and result to it.
           </p>
-          <div className="key-box">
-            <code>
-              {revealed
-                ? workspaceKey()
-                : "•••• •••• •••• •••• •••• •••• •••• ••••"}
+        </Item>
+        <Item className="card rounded-[22px] p-5">
+          <h2 className="font-semibold tracking-tight">Workspace key</h2>
+          <div className="mt-3 flex items-center gap-2 rounded-[12px] bg-subtle py-2 ps-3 pe-1.5">
+            <code className="min-w-0 flex-1 truncate font-mono text-[12px] text-muted">
+              {revealed ? workspaceKey() : "•••• •••• •••• •••• •••• •••• •••• ••••"}
             </code>
-            <button
-              className="text-link"
-              onClick={() => setRevealed(!revealed)}
-            >
-              {revealed ? "Hide" : "Reveal"}
+            <button onClick={() => setRevealed(!revealed)} aria-label={revealed ? "Hide key" : "Reveal key"}
+              className="focus-ring flex size-7 items-center justify-center rounded-full text-faint hover:bg-surface hover:text-foreground">
+              {revealed ? <EyeOff className="size-3.5" strokeWidth={1.75} /> : <Eye className="size-3.5" strokeWidth={1.75} />}
             </button>
           </div>
-          <div className="settings-actions">
-            <Button icon={<Download size={15} />} onClick={backup}>
-              Download key
-            </Button>
-            <Button
-              icon={<Copy size={15} />}
+          <div className="mt-3 flex gap-2">
+            <Button size="sm" icon={<Download className="size-3.5" strokeWidth={1.75} />} onClick={backup}>Download</Button>
+            <Button size="sm" icon={<Copy className="size-3.5" strokeWidth={1.75} />}
               onClick={async () => {
                 try {
                   await navigator.clipboard.writeText(workspaceKey());
                   toast("Workspace key copied.");
                 } catch {
-                  toast(
-                    "Clipboard unavailable. Download your key instead.",
-                    true,
-                  );
+                  toast("Clipboard unavailable. Download your key instead.", true);
                 }
-              }}
-            >
-              Copy key
+              }}>
+              Copy
             </Button>
           </div>
-          <p className="small privacy-note">
-            <ShieldCheck size={15} />
-            Anyone with this key can access this workspace. Keep it private.
-            Clearing browser storage without a backup can lose access to your
-            work.
+          <p className="mt-4 flex gap-2 text-xs leading-relaxed text-faint">
+            <ShieldCheck className="size-4 shrink-0" strokeWidth={1.75} />
+            Anyone with this key can open this workspace. Clearing browser storage without a backup loses access.
           </p>
-        </section>
-        <section className="settings-card">
-          <h2>Open another workspace</h2>
-          <p>
-            Paste a backed-up workspace key. Your current workspace remains
-            available through its own key.
-          </p>
-          <form
-            onSubmit={(event) => {
-              event.preventDefault();
+        </Item>
+        <Item className="card rounded-[22px] p-5">
+          <h2 className="font-semibold tracking-tight">Open another workspace</h2>
+          <form className="mt-3 flex gap-2"
+            onSubmit={(e) => {
+              e.preventDefault();
               try {
                 importWorkspace(key);
                 location.assign("/");
-              } catch (error) {
-                setError((error as Error).message);
+              } catch (err) {
+                setError((err as Error).message);
               }
-            }}
-          >
-            <label className="field-label" htmlFor="restore-key">
-              Workspace key
-            </label>
-            <input
-              id="restore-key"
-              autoComplete="off"
-              spellCheck={false}
-              value={key}
-              onChange={(event) => setKey(event.target.value)}
-              placeholder="64-character private key"
-              required
-              minLength={64}
-              maxLength={64}
-            />
-            {error && (
-              <p className="inline-error" role="alert">
-                {error}
-              </p>
-            )}
-            <Button
-              className="restore-button"
-              variant="primary"
-              type="submit"
-              icon={<ArrowRight size={15} />}
-            >
-              Open workspace
-            </Button>
+            }}>
+            <input value={key} onChange={(e) => setKey(e.target.value)} autoComplete="off" spellCheck={false}
+              placeholder="64-character workspace key" aria-label="Workspace key" required minLength={64} maxLength={64}
+              className="focus-ring h-9 min-w-0 flex-1 rounded-[10px] border border-border bg-surface px-3 font-mono text-[12px]" />
+            <Button variant="primary" type="submit" trailing={<ArrowRight className="size-3.5" strokeWidth={2} />}>Open</Button>
           </form>
-        </section>
-      </div>
-      <section className="service-card">
-        <h2>Analysis service</h2>
-        <dl>
-          <div>
-            <dt>Model</dt>
-            <dd>DeepGaze IIE</dd>
-          </div>
-          <div>
-            <dt>Connection</dt>
-            <dd>
-              {health.isError
-                ? "Unavailable"
-                : health.isPending
-                  ? "Checking…"
-                  : "Connected"}
-            </dd>
-          </div>
-          <div>
-            <dt>Inference</dt>
-            <dd>{health.data?.loaded ? "Ready" : "Loads on first analysis"}</dd>
-          </div>
-          <div>
-            <dt>Storage</dt>
-            <dd>
-              {health.data?.storage === "cloud"
-                ? "Durable cloud files"
-                : "Local files"}
-            </dd>
-          </div>
-        </dl>
-      </section>
-    </div>
+          {error && <p className="mt-2 text-xs text-negative" role="alert">{error}</p>}
+        </Item>
+        <Item className="card rounded-[22px] p-5">
+          <h2 className="font-semibold tracking-tight">Service</h2>
+          <dl className="mt-2 divide-y divide-border">
+            <Row label="API" value={health.isError ? "Unavailable" : health.isPending ? "Checking…" : "Connected"} ok={!!h} />
+            <Row label="Attention model" value={h ? `DeepGaze IIE · ${h.loaded ? "loaded" : "loads on first run"}` : "—"} ok={h?.loaded} />
+            <Row label="Database" value={h ? (h.database === "postgresql" ? "PostgreSQL" : h.database) : "—"} ok={!!h} />
+            <Row label="Image storage" value={h ? (h.storage === "cloud" ? "Cloud Storage" : "Local files") : "—"} ok={!!h} />
+            <Row label="Creative review" value={h ? (h.reviewer.configured ? `${h.reviewer.model} via LangChain` : "Off — no API key") : "—"} ok={h?.reviewer.configured} />
+          </dl>
+        </Item>
+      </Stagger>
+    </main>
   );
 }

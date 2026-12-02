@@ -18,3 +18,13 @@ export const titleFromFile = (filename: string) =>
     .replace(/[-_]+/g, " ")
     .trim()
     .slice(0, 100) || "Untitled creative";
+export const pp = (value: number, decimals = 1) =>
+  `${value > 0 ? "+" : value < 0 ? "−" : "±"}${Math.abs(value).toFixed(decimals)} pp`;
+export const ago = (value: string) => {
+  const seconds = (Date.now() - new Date(value).getTime()) / 1000;
+  const rtf = new Intl.RelativeTimeFormat(undefined, { numeric: "auto" });
+  if (seconds < 60) return "just now";
+  if (seconds < 3600) return rtf.format(-Math.round(seconds / 60), "minute");
+  if (seconds < 86400) return rtf.format(-Math.round(seconds / 3600), "hour");
+  return rtf.format(-Math.round(seconds / 86400), "day");
+};

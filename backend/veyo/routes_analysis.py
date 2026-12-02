@@ -14,12 +14,12 @@ def analyze(asset_id: str, request: Request, repo: Repo):
 
 @router.get("/runs/{run_id}")
 def get_run(run_id: str, repo: Repo):
-    return repo.get("runs", run_id)
+    return repo.run(run_id)
 
 
 @router.get("/runs/{run_id}/{artifact}")
 def get_artifact(run_id: str, artifact: str, repo: Repo):
-    run = repo.get("runs", run_id)
+    run = repo.run(run_id)
     if artifact == "report.json":
         return Response(json.dumps(run, indent=2), media_type="application/json",
                         headers={"Content-Disposition": 'attachment; filename="veyo-report.json"',

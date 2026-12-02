@@ -19,6 +19,9 @@ RUN python -m pip install 'torch==2.14.0' 'torchvision==0.29.0' --index-url http
     && python -m pip install -r requirements-web-lock.txt
 COPY backend/veyo ./veyo
 COPY frontend/public/samples /app/frontend/public/samples
+COPY scripts/fetch_samples.py /app/scripts/fetch_samples.py
+# Nike press stills are fetched at build time, never committed; a failure leaves them unavailable.
+RUN python /app/scripts/fetch_samples.py || true
 # Bake public pretrained weights into the image. Cold requests never download models.
 RUN python -c 'from veyo.inference import DeepGazePredictor; DeepGazePredictor()' \
     && mkdir -p /app/storage \

@@ -15,8 +15,8 @@ class FrontendFiles(StaticFiles):
         except HTTPException as exc:
             # Only application routes receive the SPA shell. Missing scripts,
             # arbitrary files and traversal attempts must remain real 404s.
-            is_view = path in (".", "", "guide", "settings") or re.fullmatch(
-                r"(?:creative|compare)/[A-Za-z0-9_-]+", path
+            is_view = path in (".", "", "method", "settings") or re.fullmatch(
+                r"campaign/[A-Za-z0-9_-]+(?:/compare)?", path
             )
             if exc.status_code != 404 or not is_view or scope["method"] not in ("GET", "HEAD"):
                 raise

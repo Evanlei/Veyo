@@ -1,252 +1,161 @@
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import {
-  ArrowUpRight,
-  Plus,
-  Search,
-  SlidersHorizontal,
-  Grid2X2,
-  FolderOpen,
-  Sparkles,
-} from "lucide-react";
-import { api } from "../lib/api";
-import { Button } from "../components/Button";
-import { ProjectCard } from "../components/ProjectCard";
-import { UploadDialog } from "../components/UploadDialog";
-import { EmptyState, ErrorState, Loading } from "../components/States";
+import { Plus, Sparkles } from "lucide-react";
+import { CampaignCard, SampleCard } from "../components/CampaignCard";
+import { NewCampaignDialog } from "../components/NewCampaignDialog";
+import { Button, Empty, Item, SlashTabs, Stagger } from "../components/ui";
 import { useToast } from "../components/Toast";
-import type { Project } from "../types";
+import { api } from "../lib/api";
 
-const samples = [
-  {
-    id: "forma",
-    name: "Forma — Everyday essentials",
-    category: "SKINCARE · PRODUCT FOCUS",
-    color: "#e8edde",
-  },
-  {
-    id: "fieldwork",
-    name: "Fieldwork — A better morning",
-    category: "COFFEE · BRAND & HEADLINE",
-    color: "#ece0d2",
-  },
-  {
-    id: "pace",
-    name: "Pace — Find your own rhythm",
-    category: "SPORT · MESSAGE & CTA",
-    color: "#e2e7f1",
-  },
-];
+type View = "campaigns" | "examples" | "archived";
+
+/** Three real ads fanned like jmo's inline avatar cluster. */
+function AdCluster({ images }: { images: string[] }) {
+  return (
+    <span className="relative mx-1 inline-flex translate-y-[0.12em] align-baseline">
+      {images.map((src, i) => (
+        <img
+          key={src}
+          src={src}
+          alt=""
+          className="content-image h-[1.15em] w-[0.92em] rounded-[6px] object-cover shadow-[0_0_0_2px_var(--background)] transition-transform duration-200 hover:-translate-y-0.5"
+          style={{ marginInlineStart: i ? "-0.32em" : 0, rotate: `${(i - 1) * 7}deg` }}
+        />
+      ))}
+    </span>
+  );
+}
 
 export function Library() {
+  const projects = useQuery({ queryKey: ["projects"], queryFn: api.projects });
+  const samples = useQuery({ queryKey: ["samples"], queryFn: api.samples, staleTime: Infinity });
+  const [view, setView] = useState<View>("campaigns");
+  const [creating, setCreating] = useState(false);
   const navigate = useNavigate();
-  const queryClient = useQueryClient();
   const toast = useToast();
-  const [uploading, setUploading] = useState(false);
-  const [search, setSearch] = useState("");
-  const [filter, setFilter] = useState("all");
-  const [archived, setArchived] = useState(false);
-  const query = useQuery({ queryKey: ["projects"], queryFn: api.projects });
-  const sample = useMutation({
+  const client = useQueryClient();
+  const openSample = useMutation({
     mutationFn: api.sample,
     onSuccess: (project) => {
-      queryClient.invalidateQueries({ queryKey: ["projects"] });
-      navigate(`/creative/${project.id}`);
+      client.invalidateQueries({ queryKey: ["projects"] });
+      navigate(`/campaign/${project.id}`);
     },
-    onError: (error) => toast(error.message, true),
+    onError: (error: Error) => toast(error.message, true),
   });
-  const projects = query.data || [];
-  const active = projects.filter((p) => !p.archived);
-  const visible = projects.filter(
-    (p) =>
-      p.archived === archived &&
-      p.name.toLowerCase().includes(search.toLowerCase()) &&
-      (filter === "all" ||
-        (filter === "analyzed"
-          ? p.analysis_count > 0
-          : p.analysis_count === 0)),
-  );
+
+  const active = (projects.data ?? []).filter((p) => !p.archived);
+  const archived = (projects.data ?? []).filter((p) => p.archived);
+  const available = (samples.data ?? []).filter((s) => s.available);
+  const cluster = available.slice(0, 3).map((s) => s.image);
+  const firstNike = available.find((s) => s.brand === "Nike");
+  const list = view === "archived" ? archived : active;
+
   return (
-    <div className="page library-page">
-      <div className="page-heading">
-        <div>
-          <div className="eyebrow">
-            <span className="eyebrow-line" /> YOUR CREATIVE WORKSPACE
-          </div>
-          <h1>See what stands out.</h1>
-          <p className="page-description">
-            A little evidence. A clearer creative decision.
+    <main className="mx-auto max-w-[1080px] px-5 pt-14 pb-24 sm:px-8">
+      <Stagger className="max-w-2xl space-y-5">
+        <Item>
+          <h1 className="text-3xl leading-snug tracking-tight sm:text-[40px] sm:leading-[1.2]">
+            See what an ad{cluster.length === 3 && <AdCluster images={cluster} />} makes people{" "}
+            <strong className="font-semibold">look at</strong>
+            <span className="text-faint">, before you change it.</span>
+          </h1>
+        </Item>
+        <Item>
+          <p className="text-lg leading-relaxed text-foreground/80">
+            Veyo runs <strong className="font-semibold">DeepGaze IIE</strong> over a creative, scores the elements your
+            campaign prioritizes, and measures each controlled edit against the original.
           </p>
-        </div>
-        <Button
-          variant="primary"
-          icon={<Plus size={17} />}
-          onClick={() => setUploading(true)}
-        >
-          New creative
-        </Button>
-      </div>
-      <div className="library-summary">
-        <span>
-          <strong>{active.length.toString().padStart(2, "0")}</strong> creatives
-          in your library
-        </span>
-        <span>
-          <strong>
-            {active
-              .reduce((sum, p) => sum + p.analysis_count, 0)
-              .toString()
-              .padStart(2, "0")}
-          </strong>{" "}
-          analyses to learn from
-        </span>
-        <span className="summary-note">
-          <span className="tiny-dot" /> Your work stays in your workspace
-        </span>
-      </div>
-      <section aria-labelledby="library-title">
-        <div className="section-toolbar">
-          <div className="section-title">
-            <h2 id="library-title">
-              {archived ? "Archived creatives" : "Your creatives"}
-            </h2>
-            <span className="count-badge">{visible.length}</span>
-          </div>
-          <div className="library-controls">
-            <label className="search-field">
-              <Search size={16} />
-              <input
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                placeholder="Find a creative…"
-                aria-label="Search creatives"
-              />
-            </label>
-            <label className="filter-field">
-              <SlidersHorizontal size={15} />
-              <select
-                aria-label="Filter by analysis status"
-                value={filter}
-                onChange={(e) => setFilter(e.target.value)}
-              >
-                <option value="all">All creatives</option>
-                <option value="analyzed">Analyzed</option>
-                <option value="new">Needs analysis</option>
-              </select>
-            </label>
-            <button
-              className={`icon-button ${archived ? "active" : ""}`}
-              aria-label={
-                archived ? "Show active creatives" : "Show archived creatives"
-              }
-              aria-pressed={archived}
-              onClick={() => setArchived(!archived)}
+        </Item>
+        <Item className="flex flex-wrap gap-2 pt-1">
+          <Button variant="primary" icon={<Plus className="size-4" strokeWidth={2} />} onClick={() => setCreating(true)}>
+            New campaign
+          </Button>
+          {firstNike && (
+            <Button
+              icon={<Sparkles className="size-4" strokeWidth={1.75} />}
+              loading={openSample.isPending && openSample.variables === firstNike.id}
+              onClick={() => openSample.mutate(firstNike.id)}
             >
-              <FolderOpen size={18} />
-            </button>
-            <span className="view-indicator">
-              <Grid2X2 size={16} />
-            </span>
-          </div>
-        </div>
-        {query.isPending ? (
-          <Loading />
-        ) : query.isError ? (
-          <ErrorState
-            message={query.error.message}
-            retry={() => query.refetch()}
-          />
-        ) : visible.length ? (
-          <div className="project-grid">
-            {visible.map((project) => (
-              <ProjectCard key={project.id} project={project} />
+              Try a Nike ad
+            </Button>
+          )}
+        </Item>
+      </Stagger>
+
+      <hr className="mt-12 mb-8 border-border" />
+
+      <SlashTabs
+        id="library"
+        value={view}
+        onChange={setView}
+        tabs={[
+          { key: "campaigns", label: "Campaigns", count: active.length },
+          { key: "examples", label: "Real ads", count: samples.data?.length },
+          { key: "archived", label: "Archived", count: archived.length },
+        ]}
+      />
+
+      <div className="mt-6">
+        {view === "examples" ? (
+          <>
+            <p className="mb-5 max-w-2xl text-[13px] leading-relaxed text-faint">
+              Real campaigns with their elements already marked: Nike's 2025 “Why Do It?” stills from Nike's newsroom,
+              plus public-domain Nike and Coca-Cola print ads. Opening one copies it into your workspace; the model
+              runs live.
+            </p>
+            <Stagger className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3" key="examples">
+              {(samples.data ?? []).map((sample) => (
+                <Item key={sample.id}>
+                  <SampleCard
+                    sample={sample}
+                    busy={openSample.isPending && openSample.variables === sample.id}
+                    onOpen={() => openSample.mutate(sample.id)}
+                  />
+                </Item>
+              ))}
+            </Stagger>
+          </>
+        ) : projects.isLoading ? (
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            {[0, 1, 2].map((i) => (
+              <div key={i} className="shimmer aspect-[4/5] rounded-[22px]" />
             ))}
           </div>
+        ) : projects.isError ? (
+          <Empty title="Couldn't reach Veyo">{(projects.error as Error).message}</Empty>
+        ) : list.length === 0 ? (
+          <div className="card rounded-[22px]">
+            {view === "archived" ? (
+              <Empty title="Nothing archived">Archived campaigns stay here with their analyses intact.</Empty>
+            ) : (
+              <Empty
+                icon={<Sparkles className="size-4" strokeWidth={1.75} />}
+                title="No campaigns yet"
+                action={
+                  <div className="flex gap-2">
+                    <Button variant="primary" onClick={() => setCreating(true)}>
+                      Upload a creative
+                    </Button>
+                    <Button onClick={() => setView("examples")}>Browse real ads</Button>
+                  </div>
+                }
+              >
+                Upload an ad, or start from a real Nike or Coca-Cola campaign with its elements already marked.
+              </Empty>
+            )}
+          </div>
         ) : (
-          <div className="empty-library">
-            <EmptyState
-              icon={<Grid2X2 size={28} strokeWidth={1.3} />}
-              title={
-                search || filter !== "all"
-                  ? "No creatives match that view."
-                  : archived
-                    ? "Nothing archived yet."
-                    : "Your next idea belongs here."
-              }
-            >
-              <p>
-                {search || filter !== "all"
-                  ? "Try another search or filter."
-                  : "Upload a creative or explore one of the examples below."}
-              </p>
-              {!archived && (
-                <Button
-                  onClick={() => setUploading(true)}
-                  icon={<Plus size={15} />}
-                >
-                  Add your first creative
-                </Button>
-              )}
-            </EmptyState>
-          </div>
+          <Stagger className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3" key={view}>
+            {list.map((project) => (
+              <Item key={project.id}>
+                <CampaignCard project={project} />
+              </Item>
+            ))}
+          </Stagger>
         )}
-      </section>
-      <section className="samples-section" aria-labelledby="samples-title">
-        <div className="section-toolbar">
-          <div>
-            <div className="eyebrow">
-              <Sparkles size={12} /> A PLACE TO START
-            </div>
-            <h2 id="samples-title">Curious? Take a closer look.</h2>
-          </div>
-          <p className="muted">
-            Three example creatives. Your own fresh analysis.
-          </p>
-        </div>
-        <div className="sample-grid">
-          {samples.map((item) => (
-            <button
-              key={item.id}
-              className="sample-card"
-              onClick={() => sample.mutate(item.id)}
-              disabled={sample.isPending}
-            >
-              <div className="sample-art" style={{ background: item.color }}>
-                <img
-                  src={`/samples/${item.id}.png`}
-                  alt={`${item.name} sample advertisement`}
-                />
-              </div>
-              <div className="sample-copy">
-                <span className="eyebrow">{item.category}</span>
-                <h3>{item.name}</h3>
-                <span className="text-link">
-                  {sample.isPending && sample.variables === item.id
-                    ? "Opening…"
-                    : "Explore creative"}{" "}
-                  <ArrowUpRight size={15} />
-                </span>
-              </div>
-            </button>
-          ))}
-        </div>
-      </section>
-      <div className="library-footer">
-        <span className="brand-symbol small" />
-        <p>Thoughtful creative, informed by attention.</p>
-        <span>Predictions are a starting point. Your judgment matters.</span>
       </div>
-      {uploading && (
-        <UploadDialog
-          onClose={() => setUploading(false)}
-          onCreated={(value) => {
-            const project = value as Project;
-            queryClient.invalidateQueries({ queryKey: ["projects"] });
-            navigate(`/creative/${project.id}`);
-          }}
-        />
-      )}
-    </div>
+      {creating && <NewCampaignDialog onClose={() => setCreating(false)} />}
+    </main>
   );
 }

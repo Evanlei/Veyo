@@ -14,18 +14,18 @@
   },
   "examples": [
     {
-      "name": "forma",
-      "short_name": "Forma",
+      "name": "nike-affordable-sweat",
+      "short_name": "Nike 1986",
       "targets": [
         {
-          "id": "products",
-          "label": "Products",
+          "id": "shoe",
+          "label": "Windrunner",
           "role": "product",
           "box": [
-            175,
-            345,
-            735,
-            930
+            140,
+            260,
+            640,
+            730
           ],
           "priority": 3
         },
@@ -34,435 +34,468 @@
           "label": "Headline",
           "role": "headline",
           "box": [
-            50,
-            170,
-            825,
-            310
+            172,
+            58,
+            488,
+            96
           ],
           "priority": 2
         },
         {
-          "id": "brand",
-          "label": "Brand",
-          "role": "logo",
+          "id": "copy",
+          "label": "Body copy",
+          "role": "other",
           "box": [
-            48,
-            40,
-            300,
-            135
-          ],
-          "priority": 1
-        }
-      ],
-      "metrics": {
-        "targets": [
-          {
-            "id": "products",
-            "label": "Products",
-            "role": "product",
-            "box": [
-              175,
-              345,
-              735,
-              930
-            ],
-            "priority": 3,
-            "attention_share": 0.23413335291553475,
-            "area_share": 0.32355555555555554,
-            "relative_attention": 0.7236264341482874
-          },
-          {
-            "id": "headline",
-            "label": "Headline",
-            "role": "headline",
-            "box": [
-              50,
-              170,
-              825,
-              310
-            ],
-            "priority": 2,
-            "attention_share": 0.3373853361243826,
-            "area_share": 0.10716049382716049,
-            "relative_attention": 3.148411546782833
-          },
-          {
-            "id": "brand",
-            "label": "Brand",
-            "role": "logo",
-            "box": [
-              48,
-              40,
-              300,
-              135
-            ],
-            "priority": 1,
-            "attention_share": 0.09919390681441058,
-            "area_share": 0.023644444444444444,
-            "relative_attention": 4.195231021286162
-          }
-        ],
-        "attention_share": 0.670712595854328,
-        "area_share": 0.4543604938271605,
-        "overlap_note": "Totals count overlapping pixels once."
-      },
-      "provenance": {
-        "source_sha256": "00806191d2b97a1b3575ec02f22b0d4d70755dcc1fd114a529ea8100e7195e07",
-        "source_width": 900,
-        "source_height": 1125,
-        "resized": false
-      },
-      "competing_regions": [
-        {
-          "box": [
-            108,
-            1008,
-            225,
-            1125
-          ],
-          "attention_share": 0.05179931386760913,
-          "label": "Competing region 1"
-        },
-        {
-          "box": [
-            709,
-            1008,
-            826,
-            1125
-          ],
-          "attention_share": 0.041373247922914816,
-          "label": "Competing region 2"
-        },
-        {
-          "box": [
-            667,
-            40,
-            784,
-            157
-          ],
-          "attention_share": 0.03894575581241577,
-          "label": "Competing region 3"
-        }
-      ],
-      "image_sha256": "da67d9eb61d78c95c66de7dda924dc89da84bbc353f6ff772320615f1fb29137",
-      "probability_sha256": "66fdf32c7fb90615bcc58dd8919c47148e94a9dc34fce8a1f14fe55fb1aad244"
-    },
-    {
-      "name": "fieldwork",
-      "short_name": "Fieldwork",
-      "targets": [
-        {
-          "id": "product",
-          "label": "Coffee bag",
-          "role": "product",
-          "box": [
-            240,
-            375,
-            660,
-            955
-          ],
-          "priority": 3
-        },
-        {
-          "id": "headline",
-          "label": "Headline",
-          "role": "headline",
-          "box": [
-            50,
-            170,
-            845,
-            320
-          ],
-          "priority": 2
-        },
-        {
-          "id": "brand",
-          "label": "Brand",
-          "role": "logo",
-          "box": [
-            48,
-            45,
-            425,
-            115
-          ],
-          "priority": 1
-        }
-      ],
-      "metrics": {
-        "targets": [
-          {
-            "id": "product",
-            "label": "Coffee bag",
-            "role": "product",
-            "box": [
-              240,
-              375,
-              660,
-              955
-            ],
-            "priority": 3,
-            "attention_share": 0.3721385223846302,
-            "area_share": 0.24059259259259258,
-            "relative_attention": 1.5467580209952303
-          },
-          {
-            "id": "headline",
-            "label": "Headline",
-            "role": "headline",
-            "box": [
-              50,
-              170,
-              845,
-              320
-            ],
-            "priority": 2,
-            "attention_share": 0.2645827732806317,
-            "area_share": 0.11777777777777777,
-            "relative_attention": 2.2464575089864955
-          },
-          {
-            "id": "brand",
-            "label": "Brand",
-            "role": "logo",
-            "box": [
-              48,
-              45,
-              425,
-              115
-            ],
-            "priority": 1,
-            "attention_share": 0.09084560245923906,
-            "area_share": 0.026064197530864197,
-            "relative_attention": 3.485455569912071
-          }
-        ],
-        "attention_share": 0.7275668981245009,
-        "area_share": 0.3844345679012346,
-        "overlap_note": "Totals count overlapping pixels once."
-      },
-      "provenance": {
-        "source_sha256": "cb72309005f3db2bd7292c452b321316b698369b6e9822cbe637327b0766b555",
-        "source_width": 900,
-        "source_height": 1125,
-        "resized": false
-      },
-      "competing_regions": [
-        {
-          "box": [
-            148,
-            1008,
-            265,
-            1125
-          ],
-          "attention_share": 0.04406635804187922,
-          "label": "Competing region 1"
-        },
-        {
-          "box": [
-            265,
-            1008,
-            382,
-            1125
-          ],
-          "attention_share": 0.032707551272872955,
-          "label": "Competing region 2"
-        },
-        {
-          "box": [
-            649,
-            40,
-            766,
-            157
-          ],
-          "attention_share": 0.03086566198337789,
-          "label": "Competing region 3"
-        }
-      ],
-      "image_sha256": "4e281c2ea67332a7799b08ad12180c3c52fd842c3acdab5ced9f773b4e21e262",
-      "probability_sha256": "3772f31b0db3c020400c68da7246c911a30246eea0ef179d97376862854b828e"
-    },
-    {
-      "name": "pace",
-      "short_name": "Pace",
-      "targets": [
-        {
-          "id": "headline",
-          "label": "Headline",
-          "role": "headline",
-          "box": [
-            45,
-            178,
-            760,
-            537
-          ],
-          "priority": 3
-        },
-        {
-          "id": "cta",
-          "label": "Call to action",
-          "role": "cta",
-          "box": [
-            50,
-            992,
-            395,
-            1084
-          ],
-          "priority": 2
-        },
-        {
-          "id": "brand",
-          "label": "Brand",
-          "role": "logo",
-          "box": [
-            48,
-            45,
-            295,
-            135
-          ],
-          "priority": 1
-        }
-      ],
-      "metrics": {
-        "targets": [
-          {
-            "id": "headline",
-            "label": "Headline",
-            "role": "headline",
-            "box": [
-              45,
-              178,
-              760,
-              537
-            ],
-            "priority": 3,
-            "attention_share": 0.3553151666169469,
-            "area_share": 0.25351604938271605,
-            "relative_attention": 1.4015490044204326
-          },
-          {
-            "id": "cta",
-            "label": "Call to action",
-            "role": "cta",
-            "box": [
-              50,
-              992,
-              395,
-              1084
-            ],
-            "priority": 2,
-            "attention_share": 0.16824806324977296,
-            "area_share": 0.031348148148148146,
-            "relative_attention": 5.367081412740867
-          },
-          {
-            "id": "brand",
-            "label": "Brand",
-            "role": "logo",
-            "box": [
-              48,
-              45,
-              295,
-              135
-            ],
-            "priority": 1,
-            "attention_share": 0.09040672159612125,
-            "area_share": 0.021955555555555555,
-            "relative_attention": 4.1177150524549155
-          }
-        ],
-        "attention_share": 0.6139699514628412,
-        "area_share": 0.30681975308641973,
-        "overlap_note": "Totals count overlapping pixels once."
-      },
-      "provenance": {
-        "source_sha256": "65e7d0f2b03ade8dd8c6413d378d9a0a54747b8e2014d2700c3203cde6a2f9e5",
-        "source_width": 900,
-        "source_height": 1125,
-        "resized": false
-      },
-      "competing_regions": [
-        {
-          "box": [
-            621,
-            629,
-            738,
-            746
-          ],
-          "attention_share": 0.09529215934194765,
-          "label": "Competing region 1"
-        },
-        {
-          "box": [
-            656,
             42,
-            773,
-            159
+            768,
+            516,
+            824
           ],
-          "attention_share": 0.04919363630354508,
+          "priority": 1
+        },
+        {
+          "id": "logo",
+          "label": "Nike Air logo",
+          "role": "logo",
+          "box": [
+            518,
+            783,
+            582,
+            826
+          ],
+          "priority": 2
+        }
+      ],
+      "metrics": {
+        "targets": [
+          {
+            "id": "shoe",
+            "label": "Windrunner",
+            "role": "product",
+            "box": [
+              140,
+              260,
+              640,
+              730
+            ],
+            "priority": 3,
+            "attention_share": 0.22913247907381193,
+            "area_share": 0.4149011299435028,
+            "relative_attention": 0.5522580261591791
+          },
+          {
+            "id": "headline",
+            "label": "Headline",
+            "role": "headline",
+            "box": [
+              172,
+              58,
+              488,
+              96
+            ],
+            "priority": 2,
+            "attention_share": 0.19542412665912823,
+            "area_share": 0.021200564971751414,
+            "relative_attention": 9.217873529291325
+          },
+          {
+            "id": "copy",
+            "label": "Body copy",
+            "role": "other",
+            "box": [
+              42,
+              768,
+              516,
+              824
+            ],
+            "priority": 1,
+            "attention_share": 0.10590632000066236,
+            "area_share": 0.046864406779661014,
+            "relative_attention": 2.2598455262347485
+          },
+          {
+            "id": "logo",
+            "label": "Nike Air logo",
+            "role": "logo",
+            "box": [
+              518,
+              783,
+              582,
+              826
+            ],
+            "priority": 2,
+            "attention_share": 0.018007287105612745,
+            "area_share": 0.004858757062146893,
+            "relative_attention": 3.706150950806344
+          }
+        ],
+        "attention_share": 0.5484702128392153,
+        "area_share": 0.48782485875706216,
+        "overlap_note": "Totals count overlapping pixels once."
+      },
+      "provenance": {
+        "source_sha256": "b87548159eebfde8b4f6d5bf00e74488488544527d9ba9aa79005db185b3c607",
+        "source_width": 640,
+        "source_height": 885,
+        "resized": false
+      },
+      "competing_regions": [
+        {
+          "box": [
+            204,
+            96,
+            287,
+            179
+          ],
+          "attention_share": 0.07780129034105658,
+          "label": "Competing region 1"
+        },
+        {
+          "box": [
+            365,
+            96,
+            448,
+            179
+          ],
+          "attention_share": 0.06108927393510703,
           "label": "Competing region 2"
         },
         {
           "box": [
-            653,
-            1008,
-            770,
-            1125
+            120,
+            96,
+            203,
+            179
           ],
-          "attention_share": 0.018470376291631202,
+          "attention_share": 0.018895296389751626,
           "label": "Competing region 3"
         }
       ],
-      "image_sha256": "2ffd931996556a0485743dcd2403b2e8acce2eafaee6de38328d3809a3febb3d",
-      "probability_sha256": "511fe60a6c23e7f9c9cbc81b3b36c1b8728090b4b7045fc584f31783627d171e"
+      "image_sha256": "fc8354f027e6f1f1b8ff3228105e6764135668ab8029e02bc25a120058a39b5d",
+      "probability_sha256": "91ae75798a43c03e401741b0852562b2e0f905f7ae7334aa77265997e23c5714"
+    },
+    {
+      "name": "coca-cola-1940",
+      "short_name": "Coca-Cola 1940",
+      "targets": [
+        {
+          "id": "bottle",
+          "label": "Bottle",
+          "role": "product",
+          "box": [
+            150,
+            50,
+            385,
+            760
+          ],
+          "priority": 2
+        },
+        {
+          "id": "script",
+          "label": "Coca-Cola script",
+          "role": "logo",
+          "box": [
+            165,
+            318,
+            365,
+            378
+          ],
+          "priority": 3
+        }
+      ],
+      "metrics": {
+        "targets": [
+          {
+            "id": "bottle",
+            "label": "Bottle",
+            "role": "product",
+            "box": [
+              150,
+              50,
+              385,
+              760
+            ],
+            "priority": 2,
+            "attention_share": 0.7023941393566797,
+            "area_share": 0.29391558624577224,
+            "relative_attention": 2.3897818701228646
+          },
+          {
+            "id": "script",
+            "label": "Coca-Cola script",
+            "role": "logo",
+            "box": [
+              165,
+              318,
+              365,
+              378
+            ],
+            "priority": 3,
+            "attention_share": 0.1149569284582058,
+            "area_share": 0.021138669673055242,
+            "relative_attention": 5.438229095596189
+          }
+        ],
+        "attention_share": 0.7023941393566795,
+        "area_share": 0.29391558624577224,
+        "overlap_note": "Totals count overlapping pixels once."
+      },
+      "provenance": {
+        "source_sha256": "95e66d81f94147f664ac2c97a2773c35167e71f7b3983049107cb141af994c94",
+        "source_width": 640,
+        "source_height": 887,
+        "resized": false
+      },
+      "competing_regions": [
+        {
+          "box": [
+            174,
+            797,
+            257,
+            880
+          ],
+          "attention_share": 0.022611638800980886,
+          "label": "Competing region 1"
+        },
+        {
+          "box": [
+            42,
+            200,
+            125,
+            283
+          ],
+          "attention_share": 0.01987679283620202,
+          "label": "Competing region 2"
+        },
+        {
+          "box": [
+            489,
+            354,
+            572,
+            437
+          ],
+          "attention_share": 0.019518156200183358,
+          "label": "Competing region 3"
+        }
+      ],
+      "image_sha256": "957261d51281688a1bd66adb040c5c84020146bada8e6fe7707be56fc2f3b66d",
+      "probability_sha256": "34320e600e691cdb6eeb36de55fc79c495e1d9c6f2cd88571f362f8339822922"
+    },
+    {
+      "name": "coca-cola-1922",
+      "short_name": "Coca-Cola 1922",
+      "targets": [
+        {
+          "id": "logo",
+          "label": "Coca-Cola script",
+          "role": "logo",
+          "box": [
+            40,
+            630,
+            580,
+            762
+          ],
+          "priority": 3
+        },
+        {
+          "id": "bottle",
+          "label": "Bottle in hand",
+          "role": "product",
+          "box": [
+            205,
+            160,
+            310,
+            290
+          ],
+          "priority": 2
+        },
+        {
+          "id": "tagline",
+          "label": "Tagline",
+          "role": "headline",
+          "box": [
+            90,
+            762,
+            560,
+            797
+          ],
+          "priority": 1
+        },
+        {
+          "id": "bear",
+          "label": "Polar bear",
+          "role": "other",
+          "box": [
+            330,
+            160,
+            480,
+            600
+          ],
+          "priority": 1
+        }
+      ],
+      "metrics": {
+        "targets": [
+          {
+            "id": "logo",
+            "label": "Coca-Cola script",
+            "role": "logo",
+            "box": [
+              40,
+              630,
+              580,
+              762
+            ],
+            "priority": 3,
+            "attention_share": 0.21554396639928214,
+            "area_share": 0.13306451612903225,
+            "relative_attention": 1.6198455656673325
+          },
+          {
+            "id": "bottle",
+            "label": "Bottle in hand",
+            "role": "product",
+            "box": [
+              205,
+              160,
+              310,
+              290
+            ],
+            "priority": 2,
+            "attention_share": 0.02481505403584354,
+            "area_share": 0.02548163082437276,
+            "relative_attention": 0.9738408898110379
+          },
+          {
+            "id": "tagline",
+            "label": "Tagline",
+            "role": "headline",
+            "box": [
+              90,
+              762,
+              560,
+              797
+            ],
+            "priority": 1,
+            "attention_share": 0.12129864745914866,
+            "area_share": 0.03070863201911589,
+            "relative_attention": 3.9499853781712315
+          },
+          {
+            "id": "bear",
+            "label": "Polar bear",
+            "role": "other",
+            "box": [
+              330,
+              160,
+              480,
+              600
+            ],
+            "priority": 1,
+            "attention_share": 0.07552418218448992,
+            "area_share": 0.1232078853046595,
+            "relative_attention": 0.6129817259482964
+          }
+        ],
+        "attention_share": 0.43718185007876426,
+        "area_share": 0.3124626642771804,
+        "overlap_note": "Totals count overlapping pixels once."
+      },
+      "provenance": {
+        "source_sha256": "33e80c7b5581b3fe4082d48af344a3aaf187ffac5a21ae39bef99cf6bcca206a",
+        "source_width": 640,
+        "source_height": 837,
+        "resized": false
+      },
+      "competing_regions": [
+        {
+          "box": [
+            457,
+            45,
+            540,
+            128
+          ],
+          "attention_share": 0.13620064831116502,
+          "label": "Competing region 1"
+        },
+        {
+          "box": [
+            194,
+            547,
+            277,
+            630
+          ],
+          "attention_share": 0.03854907586109078,
+          "label": "Competing region 2"
+        },
+        {
+          "box": [
+            540,
+            46,
+            623,
+            129
+          ],
+          "attention_share": 0.026670061729175548,
+          "label": "Competing region 3"
+        }
+      ],
+      "image_sha256": "6014feeec91f0d725fd0e764f4d6122160075c2df11b01126c35f8b89a39aab0",
+      "probability_sha256": "a4a976bf63db9463a5e60e59e54d7f111bff2242d03791beb9662d8384d1b266"
     }
   ],
   "comparison": {
     "settings": {
-      "label": "Brighter products",
-      "brightness": 1.2,
-      "contrast": 1,
+      "label": "Brighter Nike Air logo",
+      "brightness": 1.3,
+      "contrast": 1.3,
       "saturation": 1,
       "sharpness": 1,
-      "target_id": "products"
+      "target_id": "logo"
     },
     "change": {
-      "changed_pixel_share": 0.31990814814814816,
-      "mean_absolute_change": 6.914281481481481,
+      "changed_pixel_share": 0.004553319209039548,
+      "mean_absolute_change": 0.07105049435028249,
       "dimensions_preserved": true,
       "kind": "controlled-adjustment",
       "settings": {
-        "label": "Brighter products",
-        "brightness": 1.2,
-        "contrast": 1,
+        "label": "Brighter Nike Air logo",
+        "brightness": 1.3,
+        "contrast": 1.3,
         "saturation": 1,
         "sharpness": 1,
-        "target_id": "products"
+        "target_id": "logo"
       }
     },
     "targets": [
       {
-        "label": "Products",
-        "before": 0.23413335291553475,
-        "after": 0.23837504608330815,
-        "delta_pp": 0.4241693167773397
+        "label": "Windrunner",
+        "before": 0.22913247907381193,
+        "after": 0.22860599311049462,
+        "delta_pp": -0.0526485963317308
       },
       {
         "label": "Headline",
-        "before": 0.3373853361243826,
-        "after": 0.3422679637692596,
-        "delta_pp": 0.48826276448770134
+        "before": 0.19542412665912823,
+        "after": 0.19497215988559397,
+        "delta_pp": -0.04519667735342625
       },
       {
-        "label": "Brand",
-        "before": 0.09919390681441058,
-        "after": 0.09743268604892968,
-        "delta_pp": -0.17612207654808948
+        "label": "Body copy",
+        "before": 0.10590632000066236,
+        "after": 0.10510033496930635,
+        "delta_pp": -0.08059850313560102
+      },
+      {
+        "label": "Nike Air logo",
+        "before": 0.018007287105612745,
+        "after": 0.019620658548370293,
+        "delta_pp": 0.16133714427575482
       }
     ],
-    "before_total": 0.670712595854328,
-    "after_total": 0.6780756959014973,
-    "image_sha256": "f39007616249e818e6b458c739d12f3459ace36f1ae5c2c8cc9a91908f0dd313",
-    "probability_sha256": "9fb854caed46b5514f05eeca44f75dc77a25b7b58b4aa3dcc5bd7c8f960007e6",
+    "before_total": 0.5484702128392153,
+    "after_total": 0.5482991465137652,
+    "image_sha256": "4fe4b0d03c415962023499578558d3f615494de4ad004992ddfc56ae48e833b3",
+    "probability_sha256": "e7d020ff6f97438bf07ab69466cddc7f00b32d5723d7564c0fae41a98636cbef",
     "outside_target_pixels_unchanged": true
   }
 }

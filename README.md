@@ -1,10 +1,10 @@
 <h1 align="center">Veyo</h1>
 
-<p align="center"><b>See what stands out in your ad before deciding what to change.</b><br>
-Mark the product, headline, logo, or call to action. Veyo runs a visual attention model over the creative, shows where its predictions land, and measures what changes between versions.</p>
+<p align="center"><b>Ad creative analysis: predict attention, score it against the campaign plan, and measure every edit.</b><br>
+Mark the product, headline, logo, or call to action. Veyo runs DeepGaze IIE over the creative, scores the elements the campaign prioritizes, and tests controlled adjustments against the original.</p>
 
 <p align="center">
-  <img src="docs/media/attention.gif" width="760" alt="Three original Veyo sample ads beside their real DeepGaze heatmaps: Forma skincare, Fieldwork coffee, and Pace running">
+  <img src="docs/media/attention.gif" width="760" alt="Real Nike and Coca-Cola print ads beside their DeepGaze IIE attention maps">
 </p>
 
 <p align="center">
@@ -14,120 +14,118 @@ Mark the product, headline, logo, or call to action. Veyo runs a visual attentio
   <a href="#run-it">Run it</a>
 </p>
 
+**Stack:** React · FastAPI · PyTorch · DeepGaze IIE · LangChain · PostgreSQL
+
 ## How it works
 
-1. **Mark the important elements.** Upload a PNG or JPEG and draw up to eight named targets. Each version keeps its own annotations.
-2. **Run the model.** [DeepGaze IIE](https://github.com/matthias-k/DeepGaze) produces a probability map on the same pixel grid as the creative. Veyo overlays that map and finds competing regions outside your targets.
-3. **Read attention alongside size.** A target gets an attention share and an area share. Their ratio tells you how much predicted attention it receives per pixel compared with the image average.
-4. **Change something and compare.** Upload a revision or adjust brightness, contrast, saturation, or sharpness. Analyze it again and compare corresponding elements. Positive and negative changes both stay visible.
+1. **Mark the important elements.** Upload a PNG or JPEG, or open a real Nike or Coca-Cola ad, and draw up to eight named targets. Each variant keeps its own annotations in PostgreSQL.
+2. **Set the campaign plan.** An objective — awareness, consideration, or conversion — sets a weight per element role. A target's weight is its role weight × its own priority (1–3).
+3. **Run the model.** [DeepGaze IIE](https://github.com/matthias-k/DeepGaze) produces a fixation probability map on the creative's own pixel grid. Veyo reports each target's attention share, area share, and their ratio, plus a campaign score: priority-weighted share, priority lift, and whether the plan's top target actually leads.
+4. **Run controlled experiments.** Adjust brightness, contrast, saturation, or sharpness inside one target. Veyo analyzes the original and the revision with the same model and plan, and stores the per-element and campaign-level changes — wins and losses alike.
+5. **Ask for a review (optional).** A LangChain chain sends the ad and its numbers to Claude, which proposes up to three experiments inside those bounds. One click runs a suggestion; DeepGaze measures whether it worked.
 
 ## What the model sees
 
-<p align="center"><img src="docs/media/examples.png" width="1000" alt="Original ads with target outlines, real heatmaps, and per-element attention metrics for Forma, Fieldwork, and Pace"></p>
+<p align="center"><img src="docs/media/examples.png" width="1000" alt="Public-domain Nike and Coca-Cola ads with target outlines, real heatmaps, and per-element attention metrics"></p>
 
-These are original fictional ads included with Veyo. Their heatmaps come from actual CPU inference, with the same preprocessing and scoring code the app uses.
+These are real print ads in the public domain. Heatmaps come from actual CPU inference, with the same preprocessing and scoring code the app uses.
 
-- **Forma: the headline draws more attention than the products.** The product region covers **32.4%** of the image but receives **23.4%** of predicted attention. The headline occupies **10.7%** and receives **33.7%**. The largest target is not necessarily the strongest.
-- **Fieldwork: the coffee bag attracts attention beyond its area.** It occupies **24.1%** of the image and receives **37.2%** of attention, or **1.55×** the image average per pixel.
-- **Pace: a small call to action can stand out.** The bottom button covers **3.1%** of the image and receives **16.8%** of attention, or **5.37×** the image average per pixel.
+- **Nike, 1986: the headline outperforms the shoe per pixel.** The Windrunner fills **41.5%** of the page but receives **22.9%** of predicted attention (0.55×). “Affordable Sweat.” covers **2.1%** and receives **19.5%** — **9.22×** the image average per pixel.
+- **Coca-Cola, c. 1940: the bottle is the ad.** It covers **29.4%** of the poster and takes **70.2%** of predicted attention; the script logo inside it reaches **5.44×**.
+- **Coca-Cola, 1922: the logo leads, the product barely registers.** The script takes **21.6%**, while the bottle in the bear's paw gets **2.5%** — almost exactly its area (0.97×).
 
-Heatmap colors show spatial intensity. They do not show the order a person looks at the ad. Exact measurements and model identity are saved in [`docs/media/measurements.json`](docs/media/measurements.json).
+The app also ships Nike's 2025 “Why Do It?” campaign stills as examples. They are Nike press assets, so `scripts/fetch_samples.py` downloads them locally instead of committing them; no README figure is built from them. Exact measurements and model identity are saved in [`docs/media/measurements.json`](docs/media/measurements.json).
 
-## One edit, with a tradeoff
+## One edit, measured
 
-<p align="center"><img src="docs/media/before-after.png" width="1000" alt="Forma before and after a 1.20× brightness adjustment inside the Products rectangle, with both heatmaps and positive and negative attention changes"></p>
+<p align="center"><img src="docs/media/before-after.png" width="1000" alt="Nike 1986 ad before and after brightening the Nike Air logo, with both heatmaps and the per-element changes"></p>
 
-This experiment raises brightness to **1.20× inside the Products rectangle**, including the background within that rectangle. Target bounds and image dimensions stay fixed; every pixel outside the rectangle stays unchanged. DeepGaze then analyzes the revised image from scratch.
-
-| Target   | Original attention | Revised attention |       Change |
-| -------- | -----------------: | ----------------: | -----------: |
-| Products |             23.41% |            23.84% | **+0.42 pp** |
-| Headline |             33.74% |            34.23% | **+0.49 pp** |
-| Brand    |              9.92% |             9.74% | **−0.18 pp** |
-
-The product gains a little attention, but the brand loses some. This is a measured tradeoff, not a recommendation to keep the edit. Veyo saves the original, revision, settings, and both analyses so you can decide whether the change serves the creative.
-
-The figures are rebuilt from saved model probabilities by [`scripts/make_readme.py`](scripts/make_readme.py). The illustrated revision is also saved [as a PNG](docs/media/forma-brighter-products.png).
+This experiment raises brightness and contrast to **1.30× inside the Nike Air logo** only — **0.46%** of pixels change, and everything outside the box stays identical. The logo gains **+0.16 pp** of predicted attention (1.80% → 1.96%); the shoe, headline, and body copy each lose a few hundredths of a point. That is a measured tradeoff, not a recommendation: Veyo keeps the original, the revision, the settings, both analyses, and the result.
 
 ## What the numbers mean
 
-- **Attention share** is predicted fixation probability inside a marked target. It is not a percentage of viewers or a click-through rate.
-- **Relative attention** divides attention share by area share. **1×** is the image average per pixel; **2×** is twice that average. Read it together with the actual target bounds.
-- **Comparison changes** are percentage points, not percent improvement. Overlapping targets count once in the combined total. Corresponding targets are matched by label and role.
+- **Attention share** is predicted fixation probability inside a target. It is not a percentage of viewers or a click-through rate.
+- **Relative attention** divides attention share by area share. **1×** is the image average per pixel.
+- **Priority share** is the campaign-weighted mean of target attention shares. **Priority lift** is weighted attention ÷ weighted area: above 1× means the plan's priorities get more than their pixel share.
+- **Comparison changes** are percentage points, not percent improvement. Elements are matched by label and role.
 
-There is no single “better ad” score. These results do not establish human attention, gaze order, brand recall, conversions, or sales. Veyo keeps losing revisions visible and reports inference failures without substituting a fabricated heatmap. It does not automatically approve or reject edits.
+There is no single “better ad” score. These results do not establish human attention, gaze order, brand recall, conversions, or sales. Inference failures are reported, never replaced with a fabricated heatmap.
 
 ## System design
 
-One container serves the built React interface, the API, and the CPU model. The browser makes all requests to the same origin.
-
 ```mermaid
 flowchart LR
-    Browser["React UI<br/>Targets / comparison"]
+    Browser["React UI<br/>Targets / plan / experiments"]
 
-    subgraph App["One Docker container · port 8080"]
+    subgraph App["FastAPI container · port 8080"]
         HTTP["FastAPI<br/>UI files + /api"]
-        Analysis["Analysis service<br/>Cache / metrics / overlays"]
-        Engine["DeepGaze IIE<br/>CPU / bundled weights"]
-        Revisions["Revisions<br/>Adjust / compare / export"]
+        Analysis["Analysis + campaign scoring"]
+        Engine["DeepGaze IIE<br/>PyTorch, CPU"]
+        Experiments["Controlled experiments"]
+        Review["LangChain review chain"]
     end
 
-    Files[("Persistent workspace files<br/>JSON / PNG / NumPy")]
+    DB[("PostgreSQL<br/>campaigns · variants · annotations<br/>priorities · runs · scores · experiments")]
+    Files[("Object store<br/>PNG / NumPy maps")]
+    Claude["Claude API"]
 
     Browser <-->|"Same origin"| HTTP
-    HTTP --> Analysis
-    HTTP --> Revisions
-    Analysis <--> Engine
+    HTTP --> Analysis --> Engine
+    HTTP --> Experiments --> Analysis
+    HTTP --> Review --> Claude
+    Analysis <--> DB
+    Experiments <--> DB
+    Review <--> DB
     Analysis <--> Files
-    Revisions <--> Files
-    HTTP <--> Files
 
-    classDef interface fill:#eef0ff,stroke:#3b4ee8,color:#242720;
-    classDef processing fill:#f7f7f2,stroke:#71766b,color:#242720;
-    classDef storage fill:#e8edde,stroke:#65705e,color:#242720;
+    classDef interface fill:#eff4ff,stroke:#2563eb,color:#18181b;
+    classDef processing fill:#fafafa,stroke:#71717a,color:#18181b;
+    classDef storage fill:#f4f4f5,stroke:#52525b,color:#18181b;
     class Browser,HTTP interface;
-    class Analysis,Engine,Revisions processing;
-    class Files storage;
-    style App fill:#f7f7f2,stroke:#71766b,color:#242720;
+    class Analysis,Engine,Experiments,Review,Claude processing;
+    class DB,Files storage;
+    style App fill:#fafafa,stroke:#a1a1aa,color:#18181b;
 ```
 
-| Component                                          | Responsibility                                                                                                                                                                   |
-| -------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [Interface](frontend/src/)                         | Creative library, target drawing, aligned overlays, revision controls, and comparisons. Designed in [Figma](https://www.figma.com/design/gxDTce6luov9uIGO95ehO4?node-id=2-2).    |
-| [Image intake](backend/veyo/ingest.py)             | Validate static PNG/JPEG uploads, apply EXIF orientation, composite transparency onto white, and limit the longest side to 1600 pixels. Targets and predictions share that grid. |
-| [Inference engine](backend/veyo/engine.py)         | Load one real DeepGaze model lazily and reuse it. Concurrent inference receives a retryable busy response.                                                                       |
-| [Analysis service](backend/veyo/analysis.py)       | Validate cached maps against image hash and model identity, compute metrics, render overlays, and retain target snapshots for each run.                                          |
-| [Revision comparison](backend/veyo/comparisons.py) | Compare completed runs from the same project and model configuration, matching elements by label and role.                                                                       |
-| [File repository](backend/veyo/repository.py)      | Scope projects, assets, and runs to a hash of the browser's workspace key. Write local files atomically and keep images separate from JSON metadata.                             |
+| Component | Responsibility |
+| --- | --- |
+| [Interface](frontend/src/) | React 19, Tailwind 4, Motion. Campaign library, target drawing, layered heatmaps, campaign plan, experiments, review, comparison. |
+| [Schema](backend/veyo/db.py) | PostgreSQL tables for projects, `campaign_priorities`, `variants`, `variant_targets`, `analysis_runs`, `target_scores`, `experiments`, and `reviews`. |
+| [Campaign scoring](backend/veyo/campaign.py) | Objective presets, role × priority weights, priority share, priority lift, and plan/attention alignment. |
+| [Inference engine](backend/veyo/engine.py) | One real DeepGaze IIE model, loaded lazily and reused. Concurrent inference gets a retryable busy response. |
+| [Analysis](backend/veyo/analysis.py) | Validated prediction cache, metrics, overlays, competing regions, and immutable target and plan snapshots per run. |
+| [Experiments](backend/veyo/experiments.py) | Bounded single-target adjustments, baseline reuse, before/after analysis, and stored deltas. |
+| [Review chain](backend/veyo/reviewer.py) | LangChain pipeline: image + metrics → Claude → Pydantic-parsed brief, clamped to runnable adjustments. |
+| [Repository](backend/veyo/repository.py) | Workspace-scoped SQL access; every query filters by the hash of the browser's workspace key. |
 
-**Why no database?** This version stores a small creative library as independent files and JSON records. A persistent volume preserves them when the container is replaced. Completed runs retain their evidence; edits to current annotations do not rewrite past results. Listing scans records, and simultaneous changes to mutable fields use last-write-wins semantics. Shared accounts, transactions, and larger collaborative workloads would justify revisiting storage.
+Images and probability maps stay in the object store (local files, or Google Cloud Storage when deployed); everything queryable — which variant, which targets, which plan, which result — lives in PostgreSQL. Completed analyses keep the targets and plan they were scored with, so editing either never rewrites history.
 
 ## Run it
 
-With Docker and Compose installed and the engine running, execute from the repository root:
+With Docker running, from the repository root:
 
 ```sh
 docker compose up --build -d --wait
 ```
 
-Open **[localhost:8000](http://127.0.0.1:8000)**. Choose one of the three examples or upload your own creative. The first build downloads the model weights; allow roughly 2 GB of image storage and 8 GiB of available runtime RAM. No API keys or cloud account are required.
+Open **[localhost:8000](http://127.0.0.1:8000)**. Compose starts PostgreSQL 18 and the app; the build downloads the model weights and the Nike press stills. Allow roughly 2 GB of image storage and 8 GiB of RAM. To turn on creative review, export `ANTHROPIC_API_KEY` before `docker compose up`.
 
-`docker compose down` stops the app and preserves the `creative_files` volume. Adding `--volumes` deletes it. Back up your **workspace key from Settings** as well as your data: the key controls access and is not included in project exports. Use Settings to restore it when changing browsers, hosts, or ports.
-
-**Hosting status:** the app runs locally; no public site has been deployed. Cloud spending stays disabled. See [the hosting runbook](docs/deployment.md) for persistent storage requirements and the optional paid deployment path.
+`docker compose down` keeps the `veyo_postgres` and `creative_files` volumes; `--volumes` deletes them. Back up your **workspace key from Settings** — it controls access and is not included in exports.
 
 <details>
-<summary><b>Local development without Docker</b></summary>
+<summary><b>Local development without the app container</b></summary>
 
-Use Python 3.12, Node 24 LTS, and Git. Install from the repository root:
+Use Python 3.12, Node 24 LTS, and Docker (for PostgreSQL):
 
 ```sh
+docker compose up -d db --wait
 python3.12 -m venv backend/.venv
 backend/.venv/bin/python -m pip install -r backend/requirements-web-lock.txt
+backend/.venv/bin/python scripts/fetch_samples.py
 npm ci
 ```
 
-Run the API and frontend in separate terminals:
+Then, in separate terminals:
 
 ```sh
 npm run api   # http://127.0.0.1:8000
@@ -137,45 +135,31 @@ npm run api   # http://127.0.0.1:8000
 npm run dev   # http://127.0.0.1:5173, with /api forwarded to port 8000
 ```
 
-The first local analysis downloads pretrained weights into `model-cache/`. Data lives in `storage/`. Configuration is optional; [.env.example](.env.example) lists environment variables to set in the API process.
-
-For the production interface without Docker, stop the development API and run `npm start`. It builds React and serves the complete app at port 8000. Stop any Docker app already using that port.
+[.env.example](.env.example) lists the settings, including `VEYO_DATABASE_URL`, `ANTHROPIC_API_KEY`, and `VEYO_REVIEW_MODEL` (default `claude-opus-5-5`).
 
 </details>
 
-## Reproduce the examples
-
-With the Python dependencies above installed:
+## Tests
 
 ```sh
-backend/.venv/bin/python scripts/make_readme.py
-```
-
-This runs real inference on the three public sample ads and the controlled Forma revision, then builds the GIF, gallery, comparison, and measurement file. Later runs validate and reuse cached predictions in `outputs/readme/`. Add `--refresh` to recompute them. No user workspace data is used.
-
-To check the app:
-
-```sh
-npm run build
-npm test
+npm run build && npm test
 (cd backend && .venv/bin/python -m unittest discover -s tests -v)
 ```
 
-With the app running, exercise real inference, revision comparison, upload, export, and workspace isolation:
+Backend tests use in-memory SQLite by default; set `VEYO_TEST_DATABASE_URL` to run them against PostgreSQL, as CI does. The review chain is tested with a fake LangChain chat model, so no API calls are made.
+
+With the app running, exercise real inference, campaign scoring, a controlled experiment, upload, export, and workspace isolation:
 
 ```sh
 backend/.venv/bin/python scripts/smoke_test.py http://127.0.0.1:8000
 ```
 
-Observed results and platform limits are recorded in [release verification](docs/release-verification.md).
+Rebuild the README figures from the public-domain ads with real inference (`--refresh` recomputes cached maps):
 
-| Folder                   | Contents                                                                                |
-| ------------------------ | --------------------------------------------------------------------------------------- |
-| [`backend/`](backend/)   | FastAPI routes, DeepGaze inference, scoring, adjustments, file storage, and tests.      |
-| [`frontend/`](frontend/) | React/TypeScript interface, original example ads, and dependency notices.               |
-| [`scripts/`](scripts/)   | Example and figure builders, real-model smoke test, and optional deployment tooling.    |
-| [`docs/`](docs/)         | System decisions, design direction, hosting instructions, and measured example figures. |
+```sh
+backend/.venv/bin/python scripts/make_readme.py
+```
 
 ## Credits
 
-Workflow and README presentation inspired by [Pixel](https://github.com/EnesYilmazcode/Pixel). Gaze predictions use [DeepGaze IIE](https://github.com/matthias-k/DeepGaze), by Linardos, Kümmerer, Press, and Bethge. Veyo uses the pretrained model with a uniform spatial prior. The sample ads are original fictional illustrations, built by [`scripts/make_samples.py`](scripts/make_samples.py). Dependency notices are in [THIRD-PARTY.txt](frontend/public/licenses/THIRD-PARTY.txt).
+Gaze predictions use [DeepGaze IIE](https://github.com/matthias-k/DeepGaze), by Linardos, Kümmerer, Press, and Bethge, with a uniform spatial prior. Example ads: Nike and Coca-Cola print ads from [Wikimedia Commons](frontend/public/samples/README.md) (public domain) and Nike's 2025 “Why Do It?” stills from the [Nike newsroom](https://about.nike.com/en/newsroom/releases/nike-why-do-it-campaign) (downloaded locally, not redistributed). Trademarks belong to their owners; Veyo is not affiliated with Nike or The Coca-Cola Company. Dependency notices are in [THIRD-PARTY.txt](frontend/public/licenses/THIRD-PARTY.txt).

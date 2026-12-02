@@ -1,8 +1,30 @@
 name: veyo
 
 services:
+  db:
+    image: postgres:18-bookworm
+    environment:
+      POSTGRES_USER: veyo
+      POSTGRES_PASSWORD: ${VEYO_DB_PASSWORD:-veyo-local-only}
+      POSTGRES_DB: veyo
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - veyo_postgres:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U veyo -d veyo"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
   app:
     build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      VEYO_DATABASE_URL: postgresql+psycopg://veyo:${VEYO_DB_PASSWORD:-veyo-local-only}@db:5432/veyo
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
     ports:
       - "127.0.0.1:8000:8080"
     volumes:
@@ -16,3 +38,4 @@ services:
 
 volumes:
   creative_files:
+  veyo_postgres:

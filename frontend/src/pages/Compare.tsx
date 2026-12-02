@@ -1,276 +1,137 @@
-import { useState } from "react";
-import { Link, useParams, useSearchParams } from "react-router-dom";
+import { useEffect, useState } from "react";
+import { Link, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
-import { ArrowLeft, ArrowRight, Columns2, Info, Layers2 } from "lucide-react";
+import { ArrowLeft, ArrowRight, TriangleAlert } from "lucide-react";
+import { Canvas } from "../components/Canvas";
+import { Empty, Item, RoleDot, Stagger, Stat, cx } from "../components/ui";
 import { api } from "../lib/api";
-import { delta, percent, relative, timestamp } from "../lib/format";
-import { CreativeCanvas } from "../components/CreativeCanvas";
-import { ErrorState, Loading, EmptyState } from "../components/States";
-import type { Project } from "../types";
+import { percent, pp, relative, timestamp } from "../lib/format";
+import type { Run } from "../types";
+
+function RunPicker({ label, runs, value, onChange, names }: {
+  label: string; runs: Run[]; value?: string; onChange: (id: string) => void; names: Map<string, string>;
+}) {
+  return (
+    <label className="block">
+      <span className="eyebrow">{label}</span>
+      <select value={value} onChange={(e) => onChange(e.target.value)}
+        className="focus-ring mt-1.5 h-9 w-full rounded-[10px] border border-border bg-surface px-2.5 text-[13px]">
+        {runs.map((r) => (
+          <option key={r.id} value={r.id}>
+            {names.get(r.asset_id)} — {timestamp(r.created_at)} · {r.campaign?.objective}
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
 
 export function Compare() {
   const { projectId = "" } = useParams();
-  const query = useQuery({
-    queryKey: ["project", projectId],
-    queryFn: () => api.project(projectId),
+  const project = useQuery({ queryKey: ["project", projectId], queryFn: () => api.project(projectId) });
+  const runs = project.data?.runs.filter((r) => r.status === "completed") ?? [];
+  const names = new Map(project.data?.assets.map((a) => [a.id, a.label]));
+  const [before, setBefore] = useState<string>();
+  const [after, setAfter] = useState<string>();
+  useEffect(() => {
+    if (runs.length >= 2 && !before && !after) {
+      const original = project.data!.assets[0].id;
+      const base = runs.find((r) => r.asset_id === original) ?? runs[runs.length - 1];
+      setBefore(base.id);
+      setAfter(runs.find((r) => r.asset_id !== base.asset_id)?.id ?? runs.find((r) => r.id !== base.id)!.id);
+    }
+  }, [runs.length]); // eslint-disable-line react-hooks/exhaustive-deps
+  const comparison = useQuery({
+    queryKey: ["compare", before, after],
+    queryFn: () => api.compare(before!, after!),
+    enabled: !!before && !!after && before !== after,
+    retry: false,
   });
-  if (query.isPending) return <Loading label="Gathering your versions…" />;
-  if (query.isError)
-    return (
-      <ErrorState message={query.error.message} retry={() => query.refetch()} />
-    );
-  return <CompareContent project={query.data} />;
-}
+  const assetFor = (run?: Run) => project.data?.assets.find((a) => a.id === run?.asset_id);
+  const c = comparison.data;
 
-function CompareContent({ project }: { project: Project }) {
-  const completed = project.runs.filter((r) => r.status === "completed");
-  const [params, setParams] = useSearchParams();
-  const beforeId = params.get("before") || completed.at(-1)?.id || "";
-  const afterId = params.get("after") || completed[0]?.id || "";
-  const [heatmaps, setHeatmaps] = useState(true);
-  const [opacity, setOpacity] = useState(0.65);
-  const query = useQuery({
-    queryKey: ["comparison", beforeId, afterId],
-    queryFn: () => api.compare(beforeId, afterId),
-    enabled:
-      completed.length >= 2 && !!beforeId && !!afterId && beforeId !== afterId,
-  });
-  const runLabel = (id: string) => {
-    const run = completed.find((r) => r.id === id);
-    if (!run) return "";
-    const asset = project.assets.find((a) => a.id === run.asset_id);
-    return `${asset?.label || "Creative"} · ${timestamp(run.created_at)}`;
-  };
   return (
-    <div className="page compare-page">
-      <div className="breadcrumb">
-        <Link to={`/creative/${project.id}`}>
-          <ArrowLeft size={13} /> {project.name}
-        </Link>
-        <span>/</span>
-        <span>Compare</span>
-      </div>
-      <div className="page-heading">
-        <div>
-          <div className="eyebrow">A LITTLE EVIDENCE, SIDE BY SIDE</div>
-          <h1>What changed?</h1>
-          <p className="page-description">
-            A clearer comparison of corresponding creative elements.
+    <main className="mx-auto max-w-[1180px] px-5 pt-8 pb-20 sm:px-8">
+      <Stagger>
+        <Item>
+          <Link to={`/campaign/${projectId}`} className="focus-ring eyebrow inline-flex items-center gap-1 rounded hover:text-muted">
+            <ArrowLeft className="size-3" strokeWidth={2.25} /> {project.data?.name ?? "Campaign"}
+          </Link>
+          <h1 className="mt-2 text-[28px] font-semibold tracking-tight">Compare variants</h1>
+          <p className="mt-1 max-w-2xl text-[13.5px] text-faint">
+            Elements are matched by label and role. Changes are percentage points of predicted attention — positive and
+            negative changes both stay visible.
           </p>
-        </div>
-        <Link
-          className="button button-secondary"
-          to={`/creative/${project.id}`}
-        >
-          <Layers2 size={15} />
-          Back to creative
-        </Link>
-      </div>
-      {completed.length < 2 ? (
-        <div className="panel">
-          <EmptyState
-            icon={<Columns2 size={32} strokeWidth={1.3} />}
-            title="Two analyses make a comparison."
-          >
-            <p>
-              Analyze a revision, or a different set of targets, then come back
-              here.
-            </p>
-            <Link
-              className="button button-primary"
-              to={`/creative/${project.id}`}
-            >
-              Open creative <ArrowRight size={15} />
-            </Link>
-          </EmptyState>
-        </div>
-      ) : (
-        <>
-          <div className="comparison-controls">
-            <label>
-              <span className="eyebrow">BEFORE</span>
-              <select
-                value={beforeId}
-                onChange={(e) =>
-                  setParams({ before: e.target.value, after: afterId })
-                }
-              >
-                {completed.map((run) => (
-                  <option key={run.id} value={run.id}>
-                    {runLabel(run.id)}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <ArrowRight size={18} />
-            <label>
-              <span className="eyebrow">AFTER</span>
-              <select
-                value={afterId}
-                onChange={(e) =>
-                  setParams({ before: beforeId, after: e.target.value })
-                }
-              >
-                {completed.map((run) => (
-                  <option key={run.id} value={run.id}>
-                    {runLabel(run.id)}
-                  </option>
-                ))}
-              </select>
-            </label>
-            <label className="checkbox-label">
-              <input
-                type="checkbox"
-                checked={heatmaps}
-                onChange={(e) => setHeatmaps(e.target.checked)}
-              />
-              Show heatmaps
-            </label>
-          </div>
-          {beforeId === afterId ? (
-            <div className="panel">
-              <EmptyState
-                icon={<Columns2 size={28} />}
-                title="Choose two different analyses."
-              >
-                <p>Select another result to see the change.</p>
-              </EmptyState>
-            </div>
-          ) : query.isPending ? (
-            <Loading label="Comparing saved evidence…" />
-          ) : query.isError ? (
-            <ErrorState
-              message={query.error.message}
-              retry={() => query.refetch()}
-            />
-          ) : (
-            query.data && (
+        </Item>
+        {runs.length < 2 ? (
+          <Item className="card mt-8 rounded-[22px]">
+            <Empty title="Two analyses needed">Analyze at least two variants, or run an experiment, to compare them.</Empty>
+          </Item>
+        ) : (
+          <>
+            <Item className="mt-6 grid items-end gap-3 sm:grid-cols-[1fr_auto_1fr]">
+              <RunPicker label="Before" runs={runs} value={before} onChange={setBefore} names={names} />
+              <ArrowRight className="mb-2.5 hidden size-4 text-faint sm:block" strokeWidth={1.75} />
+              <RunPicker label="After" runs={runs} value={after} onChange={setAfter} names={names} />
+            </Item>
+            {comparison.isError && (
+              <Item className="mt-4 flex items-center gap-2 rounded-[14px] bg-negative/5 p-3 text-[13px] text-negative">
+                <TriangleAlert className="size-4" strokeWidth={1.75} /> {(comparison.error as Error).message}
+              </Item>
+            )}
+            {c && (
               <>
-                <div className="comparison-images">
-                  {[
-                    { title: "Before", run: query.data.before },
-                    { title: "After", run: query.data.after },
-                  ].map(({ title, run }) => {
-                    const asset = project.assets.find(
-                      (a) => a.id === run.asset_id,
-                    )!;
-                    return (
-                      <section key={title} className="comparison-image-panel">
-                        <div className="comparison-image-heading">
-                          <span className="eyebrow">{title}</span>
-                          <h3>{asset.label}</h3>
-                          <span>
-                            {asset.width} × {asset.height}
-                          </span>
-                        </div>
-                        <CreativeCanvas
-                          asset={asset}
-                          targets={run.targets}
-                          run={run}
-                          mode={heatmaps ? "heatmap" : "original"}
-                          opacity={opacity}
-                        />
-                      </section>
-                    );
+                <Item className="mt-6 grid gap-3 md:grid-cols-2">
+                  {[c.before, c.after].map((r, i) => {
+                    const a = assetFor(r);
+                    return a ? (
+                      <figure key={r.id} className="card rounded-[22px] p-2">
+                        <Canvas asset={a} targets={r.targets} run={r} layer="overlay" opacity={0.85} showTargets showCompeting={false} maxHeight="60dvh" />
+                        <figcaption className="flex items-center justify-between px-2 pt-2.5 pb-1 text-[12.5px]">
+                          <span className="font-medium">{i === 0 ? "Before" : "After"} · {a.label}</span>
+                          <span className="tabular text-faint">lift {relative(r.campaign!.weighted_lift)}</span>
+                        </figcaption>
+                      </figure>
+                    ) : null;
                   })}
-                </div>
-                {heatmaps && (
-                  <div className="comparison-legend">
-                    <div className="heatmap-legend">
-                      <span>Less</span>
-                      <span className="heatmap-gradient" />
-                      <span>More predicted attention</span>
-                    </div>
-                    <label className="opacity-control">
-                      Overlay
-                      <input
-                        type="range"
-                        aria-label="Comparison heatmap opacity"
-                        min="0"
-                        max="1"
-                        step="0.05"
-                        value={opacity}
-                        onChange={(e) => setOpacity(Number(e.target.value))}
-                      />
-                    </label>
-                  </div>
-                )}
-                <section className="comparison-evidence">
-                  <div className="section-toolbar">
-                    <div>
-                      <div className="eyebrow">
-                        THE DIFFERENCE IN THE DETAILS
-                      </div>
-                      <h2>Attention on what matters.</h2>
-                    </div>
-                    <p className="muted small">
-                      Changes shown in percentage points.
-                    </p>
-                  </div>
-                  <div className="table-scroll">
-                    <table>
-                      <thead>
-                        <tr>
-                          <th>Element</th>
-                          <th>Before share</th>
-                          <th>After share</th>
-                          <th>Change</th>
-                          <th>Area, before → after</th>
-                          <th>Relative attention</th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        {query.data.targets.map((target, index) => (
-                          <tr key={`${target.role}:${target.label}`}>
-                            <td>
-                              <span className="target-number">
-                                {String(index + 1).padStart(2, "0")}
-                              </span>
-                              <strong>{target.label}</strong>
-                              <small>{target.role}</small>
-                            </td>
-                            <td>{percent(target.before.attention_share)}</td>
-                            <td>{percent(target.after.attention_share)}</td>
-                            <td>
-                              <span
-                                className={`delta-badge ${target.delta_pp > 0.1 ? "positive" : target.delta_pp < -0.1 ? "negative" : ""}`}
-                              >
-                                {delta(target.delta_pp)}
-                              </span>
-                            </td>
-                            <td>
-                              {percent(target.before.area_share)} →{" "}
-                              {percent(target.after.area_share)}
-                            </td>
-                            <td>
-                              {relative(target.before.relative_attention)} →{" "}
-                              {relative(target.after.relative_attention)}
-                            </td>
-                          </tr>
+                </Item>
+                <Item className="card mt-3 rounded-[22px] p-5">
+                  <dl className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+                    <Stat label="Priority share" value={pp(c.campaign.delta_pp, 2)} tone={c.campaign.delta_pp >= 0 ? "positive" : "negative"}
+                      hint={`${percent(c.campaign.before)} → ${percent(c.campaign.after)}`} />
+                    <Stat label="Priority lift" value={relative(c.campaign.lift_after)} hint={`was ${relative(c.campaign.lift_before)}`} />
+                    <Stat label="Elements matched" value={c.targets.length} hint="by label and role" />
+                    <Stat label="Plan" value={c.campaign.same_plan ? "Same" : "Changed"} hint={c.campaign.same_plan ? "same weights" : "weights differ between runs"} />
+                  </dl>
+                  <table className="mt-6 w-full text-[13px]">
+                    <thead>
+                      <tr className="text-left">
+                        {["Element", "Before", "After", "Change", "Relative"].map((h, i) => (
+                          <th key={h} className={cx("eyebrow pb-2 font-semibold", i > 0 && "text-right")}>{h}</th>
                         ))}
-                      </tbody>
-                    </table>
-                  </div>
-                  <p className="comparison-note">
-                    <Info size={16} />
-                    {query.data.note}
-                    {!query.data.same_dimensions &&
-                      " The creatives have different dimensions; assess composition changes as well."}
-                  </p>
-                </section>
-                <div className="comparison-bottom-note">
-                  <strong>A higher share is a signal to investigate.</strong>
-                  <p>
-                    Review the whole creative, its message, and its brand fit. A
-                    model score alone doesn’t establish that a revision is
-                    better.
-                  </p>
-                </div>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {c.targets.map((t) => (
+                        <tr key={t.label + t.role} className="border-t border-border">
+                          <td className="py-2.5"><span className="flex items-center gap-2"><RoleDot role={t.role} />{t.label}</span></td>
+                          <td className="tabular text-right text-faint">{percent(t.before.attention_share)}</td>
+                          <td className="tabular text-right">{percent(t.after.attention_share)}</td>
+                          <td className={cx("tabular text-right font-medium", t.delta_pp > 0.05 ? "text-positive" : t.delta_pp < -0.05 ? "text-negative" : "text-faint")}>
+                            {pp(t.delta_pp, 2)}
+                          </td>
+                          <td className="tabular text-right text-faint">{relative(t.before.relative_attention)} → {relative(t.after.relative_attention)}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                  <p className="mt-4 text-xs text-faint">{c.note}{c.same_dimensions ? "" : " These variants have different dimensions."}</p>
+                </Item>
               </>
-            )
-          )}
-        </>
-      )}
-    </div>
+            )}
+          </>
+        )}
+      </Stagger>
+    </main>
   );
 }

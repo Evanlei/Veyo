@@ -10,13 +10,15 @@ from .analysis import AnalysisService
 from .middleware import RequestLimits
 from .frontend import mount_frontend
 from .rate_limits import WriteLimiter, limit_writes
-from . import routes_projects, routes_assets, routes_analysis, routes_adjustments, routes_comparisons
+from . import routes_projects, routes_assets, routes_analysis, routes_adjustments, routes_experiments, routes_review
 from . import samples
+from .db import connect
+from .reviewer import Reviewer
 
 
-def create_app(settings: Settings | None = None, store=None, engine=None) -> FastAPI:
+def create_app(settings: Settings | None = None, store=None, engine=None, database=None, reviewer=None) -> FastAPI:
     settings = settings or Settings.from_env()
-    application = FastAPI(title="Veyo Attention Studio", version="1.0.0", docs_url="/api/docs",
+    application = FastAPI(title="Veyo Attention Studio", version="2.0.0", docs_url="/api/docs",
                           dependencies=[Depends(limit_writes)],
                           openapi_url="/api/openapi.json", redoc_url=None)
     if store is None:
@@ -27,6 +29,8 @@ def create_app(settings: Settings | None = None, store=None, engine=None) -> Fas
             store = LocalStore(settings.storage_dir)
     application.state.settings = settings
     application.state.store = store
+    application.state.db = database if database is not None else connect(settings.database_url)
+    application.state.reviewer = reviewer or Reviewer()
     application.state.engine = engine or InferenceEngine(settings)
     application.state.analysis = AnalysisService(application.state.engine)
     application.state.write_limiter = WriteLimiter()
@@ -54,13 +58,22 @@ def create_app(settings: Settings | None = None, store=None, engine=None) -> Fas
 
     @application.get("/api/health")
     def health():
-        return {"status": "ok", "version": "1.0.0", **application.state.engine.status,
-                "storage": "cloud" if settings.bucket else "local"}
+        return {"status": "ok", "version": "2.0.0", **application.state.engine.status,
+                "storage": "cloud" if settings.bucket else "local",
+                "database": application.state.db.dialect.name,
+                "reviewer": application.state.reviewer.status}
 
-    for module in (routes_projects, routes_assets, routes_analysis, routes_adjustments, routes_comparisons, samples):
+    for module in (routes_projects, routes_assets, routes_analysis, routes_adjustments, routes_experiments,
+                   routes_review, samples):
         application.include_router(module.router)
     mount_frontend(application, settings.frontend_dir)
     return application
 
 
-app = create_app()
+
+def __getattr__(name):
+    """Build the production app on first use (`uvicorn veyo.app:app`), not at import time."""
+    if name == "app":
+        globals()["app"] = create_app()
+        return globals()["app"]
+    raise AttributeError(name)
